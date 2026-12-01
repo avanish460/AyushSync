@@ -1,0 +1,555 @@
+{
+  "specification_metadata": {
+    "title": "AyushSync Supplemental Prototype Dataset & Telemetry Specification",
+    "source_file": "ayushsync-supplemental-prototype-data.md",
+    "complements_datasets": [
+      "pmjay_hospital_registry_varanasi",
+      "hospital_specialist_shift_roster",
+      "pmjay_hbp22_specialty_symptom_taxonomy",
+      "synthetic_abha_pmjay_beneficiaries",
+      "varanasi_hospital_distance_matrix_routing",
+      "hinglish_triage_voice_benchmark_corpus"
+    ]
+  },
+  "hospital_bed_capacity_telemetry_matrix": [
+    {
+      "pmjay_hospital_id": "HOSP9G13786",
+      "hospital_name": "Sir Sunderlal Hospital (IMS, BHU)",
+      "emergency_casualty_beds_total": 45,
+      "emergency_casualty_beds_free": 8,
+      "icu_ventilator_beds_total": 32,
+      "icu_ventilator_beds_free": 3,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 60,
+      "oxygen_hdu_beds_free": 11,
+      "blood_bank_active": true,
+      "o_negative_units": 6,
+      "telemetry_status": "optimal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_002",
+      "hospital_name": "Shri Shiv Prasad Gupt (SSPG) Hospital",
+      "emergency_casualty_beds_total": 25,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 12,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 30,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": true,
+      "o_negative_units": 2,
+      "telemetry_status": "critical_load",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_003",
+      "hospital_name": "Pt. Deen Dayal Upadhyay (DDU) Hospital",
+      "emergency_casualty_beds_total": 20,
+      "emergency_casualty_beds_free": 5,
+      "icu_ventilator_beds_total": 10,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 25,
+      "oxygen_hdu_beds_free": 6,
+      "blood_bank_active": true,
+      "o_negative_units": 3,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_004",
+      "hospital_name": "Lal Bahadur Shastri Hospital",
+      "emergency_casualty_beds_total": 15,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 6,
+      "icu_ventilator_beds_free": 0,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 18,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "saturated_icu",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_005",
+      "hospital_name": "Rajkiya Jila Mahila Chikitsalay",
+      "emergency_casualty_beds_total": 20,
+      "emergency_casualty_beds_free": 6,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "NICU",
+      "oxygen_hdu_beds_total": 20,
+      "oxygen_hdu_beds_free": 7,
+      "blood_bank_active": true,
+      "o_negative_units": 4,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_006",
+      "hospital_name": "Homi Bhabha Cancer Hospital",
+      "emergency_casualty_beds_total": 18,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 14,
+      "icu_ventilator_beds_free": 4,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 24,
+      "oxygen_hdu_beds_free": 8,
+      "blood_bank_active": true,
+      "o_negative_units": 5,
+      "telemetry_status": "optimal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_007",
+      "hospital_name": "Central Hospital BLW",
+      "emergency_casualty_beds_total": 16,
+      "emergency_casualty_beds_free": 5,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 16,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": true,
+      "o_negative_units": 3,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_008",
+      "hospital_name": "UCHC Durgakund",
+      "emergency_casualty_beds_total": 8,
+      "emergency_casualty_beds_free": 2,
+      "icu_ventilator_beds_total": 0,
+      "icu_ventilator_beds_free": 0,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 6,
+      "oxygen_hdu_beds_free": 2,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "day_stabilization",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_009",
+      "hospital_name": "Apex Super Specialty Hospital",
+      "emergency_casualty_beds_total": 30,
+      "emergency_casualty_beds_free": 7,
+      "icu_ventilator_beds_total": 24,
+      "icu_ventilator_beds_free": 5,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 40,
+      "oxygen_hdu_beds_free": 12,
+      "blood_bank_active": true,
+      "o_negative_units": 7,
+      "telemetry_status": "optimal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_010",
+      "hospital_name": "Heritage Hospitals",
+      "emergency_casualty_beds_total": 25,
+      "emergency_casualty_beds_free": 6,
+      "icu_ventilator_beds_total": 20,
+      "icu_ventilator_beds_free": 4,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 35,
+      "oxygen_hdu_beds_free": 9,
+      "blood_bank_active": true,
+      "o_negative_units": 4,
+      "telemetry_status": "optimal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_011",
+      "hospital_name": "Popular Hospital Varanasi",
+      "emergency_casualty_beds_total": 22,
+      "emergency_casualty_beds_free": 5,
+      "icu_ventilator_beds_total": 18,
+      "icu_ventilator_beds_free": 3,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 28,
+      "oxygen_hdu_beds_free": 6,
+      "blood_bank_active": true,
+      "o_negative_units": 4,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_012",
+      "hospital_name": "Shubham Hospital",
+      "emergency_casualty_beds_total": 18,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 14,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 22,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": true,
+      "o_negative_units": 2,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_013",
+      "hospital_name": "Laxmi Hospital (Ujala Cygnus)",
+      "emergency_casualty_beds_total": 16,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 12,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 20,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": true,
+      "o_negative_units": 3,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_014",
+      "hospital_name": "Infinity Care Hospital",
+      "emergency_casualty_beds_total": 14,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 10,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 18,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": true,
+      "o_negative_units": 2,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_015",
+      "hospital_name": "Maxwell Super Multi Speciality",
+      "emergency_casualty_beds_total": 20,
+      "emergency_casualty_beds_free": 6,
+      "icu_ventilator_beds_total": 16,
+      "icu_ventilator_beds_free": 4,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 26,
+      "oxygen_hdu_beds_free": 7,
+      "blood_bank_active": true,
+      "o_negative_units": 5,
+      "telemetry_status": "optimal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_016",
+      "hospital_name": "Galaxy Hospital",
+      "emergency_casualty_beds_total": 18,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 14,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 24,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": true,
+      "o_negative_units": 2,
+      "telemetry_status": "high_occupancy",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_017",
+      "hospital_name": "Ashirvad Multi Speciality",
+      "emergency_casualty_beds_total": 12,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 15,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_018",
+      "hospital_name": "Ganga Sewa Sadan Hospital",
+      "emergency_casualty_beds_total": 12,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 6,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 14,
+      "oxygen_hdu_beds_free": 3,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_019",
+      "hospital_name": "Omega Plus Hospital",
+      "emergency_casualty_beds_total": 14,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 16,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": true,
+      "o_negative_units": 1,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_020",
+      "hospital_name": "Ajay Hospital",
+      "emergency_casualty_beds_total": 10,
+      "emergency_casualty_beds_free": 2,
+      "icu_ventilator_beds_total": 6,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 12,
+      "oxygen_hdu_beds_free": 3,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_021",
+      "hospital_name": "Panacea Hospital",
+      "emergency_casualty_beds_total": 12,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 6,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 14,
+      "oxygen_hdu_beds_free": 3,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_022",
+      "hospital_name": "Sudha Surgical Multi Speciality",
+      "emergency_casualty_beds_total": 14,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 15,
+      "oxygen_hdu_beds_free": 3,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_023",
+      "hospital_name": "Peace Point Hospitals Pvt. Ltd.",
+      "emergency_casualty_beds_total": 12,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 6,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "PICU",
+      "oxygen_hdu_beds_total": 14,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_024",
+      "hospital_name": "Upkar Hospital",
+      "emergency_casualty_beds_total": 10,
+      "emergency_casualty_beds_free": 3,
+      "icu_ventilator_beds_total": 4,
+      "icu_ventilator_beds_free": 1,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 12,
+      "oxygen_hdu_beds_free": 4,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    },
+    {
+      "pmjay_hospital_id": "HOSP_UP_VNS_025",
+      "hospital_name": "Care Hospital Varanasi",
+      "emergency_casualty_beds_total": 14,
+      "emergency_casualty_beds_free": 4,
+      "icu_ventilator_beds_total": 8,
+      "icu_ventilator_beds_free": 2,
+      "icu_unit_type": "ICU",
+      "oxygen_hdu_beds_total": 16,
+      "oxygen_hdu_beds_free": 5,
+      "blood_bank_active": false,
+      "o_negative_units": 0,
+      "telemetry_status": "normal",
+      "last_updated_ist": "2026-11-30T22:30:00+05:30"
+    }
+  ],
+  "outbound_telephony_call_tree_simulation_matrix": [
+    {
+      "call_test_id": "CALL_SIM_001",
+      "scenario_type": "Immediate Bed Lock",
+      "target_hospital_id": "HOSP9G13786",
+      "target_phone": "+91-542-2369473",
+      "rmo_response_text_hindi": "Haan casualty desk se bol rahe hain, Dr. Verma on-duty hain aur cardiology ICU bed number 4 khali hai, aap patient ko turant bhej dijiye.",
+      "parsed_outcome": "CONFIRMED_AVAILABLE",
+      "confirmation_token": "BHU-EMG-LOCK-8841",
+      "failover_triggered": false,
+      "failover_action": null
+    },
+    {
+      "call_test_id": "CALL_SIM_002",
+      "scenario_type": "Bed Saturated Rejection",
+      "target_hospital_id": "HOSP_UP_VNS_004",
+      "target_phone": "+91-542-2902004",
+      "rmo_response_text_hindi": "Casualty full chal rahi hai bhaiya, abhi ventilator bed khali nahi hai, kisi bade hospital mein transfer kijiye.",
+      "parsed_outcome": "REJECTED_CAPACITY_FULL",
+      "confirmation_token": null,
+      "failover_triggered": true,
+      "failover_action": "True (Auto-route to #2)"
+    },
+    {
+      "call_test_id": "CALL_SIM_003",
+      "scenario_type": "Specialist Off-Site",
+      "target_hospital_id": "HOSP_UP_VNS_012",
+      "target_phone": "+91-542-2902012",
+      "rmo_response_text_hindi": "Cardiologist abhi OPD mein nahi hain, on-call aane mein 1.5 ghanta lagega. Agar emergency hai toh Apex ya BHU le jaiye.",
+      "parsed_outcome": "REJECTED_SPECIALIST_DELAY",
+      "confirmation_token": null,
+      "failover_triggered": true,
+      "failover_action": "True (Auto-route to #2)"
+    },
+    {
+      "call_test_id": "CALL_SIM_004",
+      "scenario_type": "Ring Timeout (25s)",
+      "target_hospital_id": "HOSP_UP_VNS_016",
+      "target_phone": "+91-542-2902016",
+      "rmo_response_text_hindi": "[No Answer / Busy Tone > 25 seconds]",
+      "parsed_outcome": "TIMEOUT_NO_ANSWER",
+      "confirmation_token": null,
+      "failover_triggered": true,
+      "failover_action": "True (Failover to WhatsApp/SMS + Backup Hospital)"
+    },
+    {
+      "call_test_id": "CALL_SIM_005",
+      "scenario_type": "Private Facility Confirmed",
+      "target_hospital_id": "HOSP_UP_VNS_009",
+      "target_phone": "+91-542-2902009",
+      "rmo_response_text_hindi": "Apex emergency desk: Cardiologist Dr. Srivastava is available on floor, Ayushman pre-auth desk active hai, bed reserved.",
+      "parsed_outcome": "CONFIRMED_AVAILABLE",
+      "confirmation_token": "APX-EMG-LOCK-1092",
+      "failover_triggered": false,
+      "failover_action": null
+    }
+  ],
+  "national_108_emergency_bridge_and_escalation_registry": [
+    {
+      "node_id": "ESC_108_VNS",
+      "agency_name": "National 108 Ambulance Dispatch",
+      "role_in_workflow": "Emergency Trauma / Cardiac Shock Transport",
+      "primary_phone": "108",
+      "sip_uri": "sip:dispatch@108-up.nic.in",
+      "latency_sla_seconds": "< 15s",
+      "escalation_trigger_rule": "Polytrauma VT_003, respiratory arrest, or all 3 hospitals reject"
+    },
+    {
+      "node_id": "ESC_CMO_VNS",
+      "agency_name": "Varanasi District CMO Control Room",
+      "role_in_workflow": "District Health Bed Allocation Authority",
+      "primary_phone": "+91-542-2508001",
+      "sip_uri": "sip:control@cmo-vns.up.gov.in",
+      "latency_sla_seconds": "< 30s",
+      "escalation_trigger_rule": "Mass casualty incident or systemic empanelment lock"
+    },
+    {
+      "node_id": "ESC_PMJAY_DNO",
+      "agency_name": "District Nodal Officer (PM-JAY)",
+      "role_in_workflow": "Emergency Pre-Authorization Override",
+      "primary_phone": "+91-542-2508005",
+      "sip_uri": "sip:pmjay-dno@vns.up.gov.in",
+      "latency_sla_seconds": "< 60s",
+      "escalation_trigger_rule": "Wallet limit extension / unlisted surgical code (US) approval"
+    },
+    {
+      "node_id": "ESC_TRAUMA_BHU",
+      "agency_name": "IMS-BHU Trauma Triage Desk",
+      "role_in_workflow": "Level-1 Trauma Regional Hub",
+      "primary_phone": "+91-542-2369473",
+      "sip_uri": "sip:trauma-triage@sslh.pmjay.vns.internal",
+      "latency_sla_seconds": "< 10s",
+      "escalation_trigger_rule": "Severe neuro-trauma / brain hemorrhage (SN / IN)"
+    }
+  ],
+  "end_to_end_synthetic_verification_test_cases": [
+    {
+      "test_case_id": "ALPHA",
+      "title": "Cardiac Emergency - Varanasi Cantt to BHU",
+      "input_voice": {
+        "prompt_id": "VT_001",
+        "transcript": "Mere papa ko achanak sine mein dard ho raha hai..."
+      },
+      "beneficiary": {
+        "beneficiary_id": "SYN_BEN_001",
+        "patient_name": "Rajesh Kumar Verma",
+        "pmjay_balance_inr": 500000,
+        "wallet_status": "active"
+      },
+      "origin_location": {
+        "origin_id": "VNS_ORG_01",
+        "origin_name": "Varanasi Cantt Station"
+      },
+      "agent_1_triage": {
+        "urgency": "Critical",
+        "specialty_code": "MC",
+        "specialty_name": "Cardiology"
+      },
+      "agent_2_ranking": [
+        {
+          "rank": 1,
+          "hospital_name": "Sir Sunderlal IMS BHU",
+          "distance_km": 7.83,
+          "eta_minutes": 17
+        },
+        {
+          "rank": 2,
+          "hospital_name": "Apex Super Specialty",
+          "distance_km": 6.63,
+          "eta_minutes": 14
+        }
+      ],
+      "agent_3_call": {
+        "call_test_id": "CALL_SIM_001",
+        "target_phone": "+91-542-2369473",
+        "status": "CONFIRMED_AVAILABLE",
+        "confirmation_token": "BHU-EMG-LOCK-8841"
+      },
+      "agent_4_handover": "Sends SMS with emergency route link and generates reservation token."
+    },
+    {
+      "test_case_id": "BETA",
+      "title": "Polytrauma with Barge-In Override & 108 Escalation",
+      "input_voice": {
+        "prompt_id": "VT_003",
+        "transcript": "Lanka road pe bike accident hua hai..."
+      },
+      "mid_turn_interruption": {
+        "prompt_id": "VT_015",
+        "transcript": "Ek second suniye, Cantt ke paas wala hospital bataiye!"
+      },
+      "barge_in_vad_execution": {
+        "cutoff_ms": 180,
+        "playback_queue_flushed": true,
+        "redirected_cluster": "Cantt",
+        "target_hospital_id": "HOSP_UP_VNS_013",
+        "target_hospital_name": "Laxmi Hospital"
+      },
+      "emergency_bridge": {
+        "node_id": "ESC_108_VNS",
+        "action": "Triggers ESC_108_VNS conference line with victim GPS coordinates."
+      }
+    }
+  ]
+}

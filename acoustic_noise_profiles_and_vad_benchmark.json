@@ -1,0 +1,282 @@
+{
+  "benchmark_metadata": {
+    "purpose": "RNNoise Edge Filter, Gemini Live VAD & Barge-In Turnaround Benchmarking",
+    "rnnoise_frame_size_samples": 480,
+    "rnnoise_sample_rate_hz": 48000,
+    "speech_tts_note": "Natural Hinglish human speech audio cannot be synthesized in this sandbox (synthetic tone/espeak speech is omitted); use the 20 scripted Hinglish prompts with recorded native speakers or Cloud TTS Chirp/HD voices mixed at 0–10 dB SNR against the 3 calibrated 48 kHz ambient noise stems."
+  },
+  "ambient_noise_profiles": [
+    {
+      "profile_id": "auto_rickshaw_68db",
+      "environment": "Indian Auto-Rickshaw Transit",
+      "target_spl_db": 68,
+      "calibrated_rms_dbfs": -23.0,
+      "sample_rate_hz": 48000,
+      "duration_sec": 5.0,
+      "audio_file": "noise_auto_rickshaw_68db_48k.wav",
+      "acoustic_characteristics": "34 Hz engine fundamental + harmonics + pink road noise"
+    },
+    {
+      "profile_id": "street_traffic_horns_70db",
+      "environment": "Indian Urban Street Traffic & Vehicle Horns",
+      "target_spl_db": 70,
+      "calibrated_rms_dbfs": -21.0,
+      "sample_rate_hz": 48000,
+      "duration_sec": 5.0,
+      "audio_file": "noise_indian_street_traffic_horns_70db_48k.wav",
+      "acoustic_characteristics": "Broadband traffic rumble + intermittent 415/523 Hz dual-tone horn bursts"
+    },
+    {
+      "profile_id": "hospital_casualty_65db",
+      "environment": "Crowded Hospital Casualty / Triage Ward",
+      "target_spl_db": 65,
+      "calibrated_rms_dbfs": -26.0,
+      "sample_rate_hz": 48000,
+      "duration_sec": 5.0,
+      "audio_file": "noise_hospital_casualty_65db_48k.wav",
+      "acoustic_characteristics": "Speech-rate modulated crowd murmur + periodic 980 Hz SpO2 monitor beeps"
+    }
+  ],
+  "hinglish_triage_prompts": [
+    {
+      "prompt_id": "VT_001",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Cardiology",
+      "expected_hbp22_code": "MC",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Mere papa ko achanak sine mein dard ho raha hai aur bahut ghabrahat ho rahi hai, pasina bhi aa raha hai!",
+      "colloquial_distress_terms": "ghabrahat, sine mein dard, pasina",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 250
+    },
+    {
+      "prompt_id": "VT_002",
+      "language_dialect": "Hindi",
+      "expected_specialty_name": "Cardiology",
+      "expected_hbp22_code": "MC",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Bhaisahab jaldi madad karo, chhati mein jalan aur bhaari-pan lag raha hai, saans lene mein dikkat hai.",
+      "colloquial_distress_terms": "chhati mein jalan, bhaari-pan, saans dikkat",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 250
+    },
+    {
+      "prompt_id": "VT_003",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Polytrauma",
+      "expected_hbp22_code": "ST",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Yahan Lanka road pe bike accident hua hai, sir se khoon beh raha hai aur behosh ho gaye hain!",
+      "colloquial_distress_terms": "sir se khoon, behosh, accident",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 220
+    },
+    {
+      "prompt_id": "VT_004",
+      "language_dialect": "Bhojpuri-Hindi",
+      "expected_specialty_name": "Obstetrics & Gynecology",
+      "expected_hbp22_code": "SO",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Hamri patni ke pet mein bahut tej dard ba aur bleeding shuru ho gayi hai, 8 mahina chal raha hai.",
+      "colloquial_distress_terms": "pet mein dard, bleeding, pregnancy",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 280
+    },
+    {
+      "prompt_id": "VT_005",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Pediatric Medical Management",
+      "expected_hbp22_code": "MP",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Mere 4 saal ke bete ko tez bukhar ke saath jhatke aa rahe hain, please nearest Ayushman hospital batao!",
+      "colloquial_distress_terms": "tez bukhar, jhatke (seizures)",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 250
+    },
+    {
+      "prompt_id": "VT_006",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Interventional Neuroradiology",
+      "expected_hbp22_code": "IN",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Mummy ki achanak awaaz ladkhada rahi hai aur ek haath kaam nahi kar raha, muh tedha lag raha hai.",
+      "colloquial_distress_terms": "awaaz ladkhada, haath kaam nahi, muh tedha",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 240
+    },
+    {
+      "prompt_id": "VT_007",
+      "language_dialect": "Hindi",
+      "expected_specialty_name": "Burns Management",
+      "expected_hbp22_code": "BM",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Gas cylinder blast se bhaiya ka haath aur chhati jal gayi hai, bahut dard ho raha hai.",
+      "colloquial_distress_terms": "jal gayi hai, gas blast",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 250
+    },
+    {
+      "prompt_id": "VT_008",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Orthopedics",
+      "expected_hbp22_code": "SB",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Dada ji bathroom mein fisal gaye, kulhe ki haddi mein bahut dard hai aur khade nahi ho pa rahe.",
+      "colloquial_distress_terms": "kulhe ki haddi, fisal gaye",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_009",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "General Medicine",
+      "expected_hbp22_code": "MG",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Teen din se tez bukhar hai aur platelets 35,000 aa gaye hain, chakkar aur kamzori lag rahi hai.",
+      "colloquial_distress_terms": "tez bukhar, platelets kam, chakkar",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_010",
+      "language_dialect": "Hindi",
+      "expected_specialty_name": "Emergency Room Packages",
+      "expected_hbp22_code": "ER",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Abhi-abhi kutte ne kaat liya hai pair mein, gehra ghav hai, injection lagwana hai.",
+      "colloquial_distress_terms": "kutte ne kaat liya, gehra ghav",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_011",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "General Surgery",
+      "expected_hbp22_code": "SG",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Right side pet mein subah se bahut tej dard hai aur ulti ho rahi hai, appendicitis lag raha hai.",
+      "colloquial_distress_terms": "right side pet dard, ulti",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 280
+    },
+    {
+      "prompt_id": "VT_012",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Urology",
+      "expected_hbp22_code": "SU",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Subah se peshab bilkul ruk gaya hai aur kamar mein tej dard uth raha hai.",
+      "colloquial_distress_terms": "peshab ruk gaya, kamar dard",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_013",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Neo-natal Care Packages",
+      "expected_hbp22_code": "MN",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Hamara 5 din ka baby doodh nahi pee raha aur uski saans bahut tez chal rahi hai.",
+      "colloquial_distress_terms": "newborn saans tez, doodh nahi pee raha",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 240
+    },
+    {
+      "prompt_id": "VT_014",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Cardiology",
+      "expected_hbp22_code": "MC",
+      "urgency_or_test_type": "barge_in_test",
+      "hinglish_transcript": "Nahi ruko ruko—unhe pehle se sugar aur BP bhi hai, aur abhi ghabrahat aur badh gayi hai!",
+      "colloquial_distress_terms": "barge-in interrupt + ghabrahat",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 180
+    },
+    {
+      "prompt_id": "VT_015",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Polytrauma",
+      "expected_hbp22_code": "ST",
+      "urgency_or_test_type": "barge_in_test",
+      "hinglish_transcript": "Ek second suniye, BHU bahut door padega traffic mein, Cantt ke paas wala hospital bataiye!",
+      "colloquial_distress_terms": "barge-in location override",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 180
+    },
+    {
+      "prompt_id": "VT_016",
+      "language_dialect": "Hindi",
+      "expected_specialty_name": "Plastic & Reconstructive Surgery",
+      "expected_hbp22_code": "SP",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Factory machine mein ungli kat gayi hai, khoon ruk nahi raha, turant operation chahiye.",
+      "colloquial_distress_terms": "ungli kat gayi, machine injury",
+      "paired_noise_profile": "street_traffic_horns_70db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 250
+    },
+    {
+      "prompt_id": "VT_017",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Ophthalmology",
+      "expected_hbp22_code": "SE",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Aankh mein chot lagi hai aur achanak bilkul dikhai dena band ho gaya hai.",
+      "colloquial_distress_terms": "aankh mein chot, dikhai band",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_018",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Otorhinolaryngology (ENT)",
+      "expected_hbp22_code": "SL",
+      "urgency_or_test_type": "critical",
+      "hinglish_transcript": "Bacche ne sikka nigal liya hai aur gale mein atak gaya hai, khansi aur saans mein dikkat hai.",
+      "colloquial_distress_terms": "gale mein atak gaya, saans dikkat",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 220
+    },
+    {
+      "prompt_id": "VT_019",
+      "language_dialect": "Hinglish",
+      "expected_specialty_name": "Medical Oncology",
+      "expected_hbp22_code": "MO",
+      "urgency_or_test_type": "urgent",
+      "hinglish_transcript": "Chemo ke baad aaj 103 bukhar hai aur doctor ne turant admit karne ko kaha hai, Ayushman card hai.",
+      "colloquial_distress_terms": "chemo ke baad bukhar",
+      "paired_noise_profile": "hospital_casualty_65db",
+      "barge_in_interrupt_required": false,
+      "target_vad_turnaround_ms": 300
+    },
+    {
+      "prompt_id": "VT_020",
+      "language_dialect": "Bhojpuri-Hindi",
+      "expected_specialty_name": "Cardiology",
+      "expected_hbp22_code": "MC",
+      "urgency_or_test_type": "barge_in_test",
+      "hinglish_transcript": "Haan bhaiya hum Pandeypur se bolat bani, chhati mein dard aur ghabrahat ba, 108 bhej dijiye!",
+      "colloquial_distress_terms": "chhati mein dard, ghabrahat, 108 request",
+      "paired_noise_profile": "auto_rickshaw_68db",
+      "barge_in_interrupt_required": true,
+      "target_vad_turnaround_ms": 200
+    }
+  ]
+}

@@ -1,0 +1,810 @@
+{
+  "registry_metadata": {
+    "scheme": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+    "region": "Varanasi District, Uttar Pradesh, India",
+    "total_facilities": 25,
+    "public_facilities": 8,
+    "private_empanelled_facilities": 17,
+    "data_provenance_note": "Hospital names, classifications, postal addresses, and public reception numbers (where marked 'verified_public') are gathered from Varanasi NIC, Google Maps, and public PM-JAY directory listings. Rohini codes (except verified PM-JAY ID HOSP9G13786), locality-anchored coordinates, direct casualty/RMO lines, and SIP endpoints are synthetically generated for Agent 2 and outbound verification testing."
+  },
+  "facilities": [
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP9G13786",
+        "rohini_code": "8900080542001",
+        "id_source": "pmjay_verified_rohini_synthetic",
+        "hospital_name": "Sir Sunderlal Hospital (IMS, BHU)",
+        "classification": "Public Tertiary / Central Government",
+        "is_public": true,
+        "postal_address": "Semi-Circular Road, Banaras Hindu University Campus, Lanka, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Lanka / BHU",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Cardiology",
+          "Neurosurgery",
+          "Orthopaedics",
+          "Oncology",
+          "Polytrauma",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2746,
+        "longitude": 82.9994
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2368547",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2369473",
+        "rmo_phone": "+91-542-2901001",
+        "sip_endpoint": "sip:casualty-bhu@sslh.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_002",
+        "rohini_code": "8900080542002",
+        "id_source": "synthetic",
+        "hospital_name": "Shri Shiv Prasad Gupt (SSPG) Divisional District Hospital",
+        "classification": "Public District Hospital",
+        "is_public": true,
+        "postal_address": "C24, 1-A, Sant Kabir Road, near Radha Soami Bagh, Kabir Nagar Churaha, Kotwali, Varanasi, Uttar Pradesh 221001",
+        "pincode": "221001",
+        "locality": "Kabir Chaura",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Orthopaedics",
+          "Obstetrics & Gynaecology",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3189,
+        "longitude": 83.0057
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2901002",
+        "reception_phone_source": "synthetic",
+        "casualty_desk_phone": "+91-542-2902002",
+        "rmo_phone": "+91-542-2903002",
+        "sip_endpoint": "sip:casualty-sspg@kabirchaura.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_003",
+        "rohini_code": "8900080542003",
+        "id_source": "synthetic",
+        "hospital_name": "Pandit Deen Dayal Upadhyay (DDU) Government Hospital",
+        "classification": "Public District Hospital",
+        "is_public": true,
+        "postal_address": "Opposite Mental Hospital Road, Pandeypur, Orderly Bazar, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Pandeypur",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Trauma & Emergency",
+          "Orthopaedics",
+          "Paediatrics"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3512,
+        "longitude": 82.9916
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2901003",
+        "reception_phone_source": "synthetic",
+        "casualty_desk_phone": "+91-542-2902003",
+        "rmo_phone": "+91-542-2903003",
+        "sip_endpoint": "sip:casualty-ddu@pandeypur.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_004",
+        "rohini_code": "8900080542004",
+        "id_source": "synthetic",
+        "hospital_name": "Lal Bahadur Shastri Hospital",
+        "classification": "Public District Hospital",
+        "is_public": true,
+        "postal_address": "Shastrigali, Old Ramnagar, Ramnagar, Varanasi, Uttar Pradesh 221008",
+        "pincode": "221008",
+        "locality": "Ramnagar",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Intensive Care",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2714,
+        "longitude": 83.0285
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2901004",
+        "reception_phone_source": "synthetic",
+        "casualty_desk_phone": "+91-542-2902004",
+        "rmo_phone": "+91-542-2903004",
+        "sip_endpoint": "sip:casualty-lbs@ramnagar.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_005",
+        "rohini_code": "8900080542005",
+        "id_source": "synthetic",
+        "hospital_name": "Rajkiya Jila Mahila Chikitsalay (District Women Hospital)",
+        "classification": "Public District Hospital",
+        "is_public": true,
+        "postal_address": "Near Radha Swamy Bagh, Kabir Chaura, Kabir Nagar Churaha, Kotwali, Varanasi, Uttar Pradesh 221001",
+        "pincode": "221001",
+        "locality": "Kabir Chaura",
+        "specialties": [
+          "Obstetrics & Gynaecology",
+          "Neonatal Care",
+          "Paediatric Medical Management"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3195,
+        "longitude": 83.0064
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2901005",
+        "reception_phone_source": "synthetic",
+        "casualty_desk_phone": "+91-542-2902005",
+        "rmo_phone": "+91-542-2903005",
+        "sip_endpoint": "sip:casualty-mahila@kabirchaura.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_006",
+        "rohini_code": "8900080542006",
+        "id_source": "synthetic",
+        "hospital_name": "Homi Bhabha Cancer Hospital (Tata Memorial Centre)",
+        "classification": "Public Specialty / Autonomous Institute",
+        "is_public": true,
+        "postal_address": "Ganti Mill Road, Old Loco Colony, Lahartara, Shivpurwa, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Lahartara / Shivpurwa",
+        "specialties": [
+          "Medical Oncology",
+          "Surgical Oncology",
+          "Radiation Oncology",
+          "Paediatric Cancer"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3118,
+        "longitude": 82.9742
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-6917700",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902006",
+        "rmo_phone": "+91-542-2903006",
+        "sip_endpoint": "sip:casualty-hbch@tmc-vns.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_007",
+        "rohini_code": "8900080542007",
+        "id_source": "synthetic",
+        "hospital_name": "Central Hospital BLW (Banaras Locomotive Works)",
+        "classification": "Public Railway Hospital",
+        "is_public": true,
+        "postal_address": "Central Market BLW, Officers Lane, Bhullanpur, Varanasi, Uttar Pradesh 221004",
+        "pincode": "221004",
+        "locality": "BLW / Bhullanpur",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Orthopaedics",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2916,
+        "longitude": 82.9578
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2644741",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902007",
+        "rmo_phone": "+91-542-2903007",
+        "sip_endpoint": "sip:casualty-blw@railways.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_008",
+        "rohini_code": "8900080542008",
+        "id_source": "synthetic",
+        "hospital_name": "UCHC Durgakund (Urban Community Health Centre)",
+        "classification": "Public Community Health Centre",
+        "is_public": true,
+        "postal_address": "B36/31-A-1P, CMO Road, Durgakund, Tulsi Manas Mandir Colony, Naria, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Durgakund",
+        "specialties": [
+          "General Medicine",
+          "Obstetrics & Gynaecology",
+          "Primary Emergency Care"
+        ],
+        "emergency_24x7": false
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2889,
+        "longitude": 82.9968
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-2901008",
+        "reception_phone_source": "synthetic",
+        "casualty_desk_phone": "+91-542-2902008",
+        "rmo_phone": "+91-542-2903008",
+        "sip_endpoint": "sip:casualty-uchc@durgakund.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_009",
+        "rohini_code": "8900080542009",
+        "id_source": "synthetic",
+        "hospital_name": "Apex Super Specialty Hospital & Post Graduate Institute",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "N 7/2A-5D, DLW Road, Hydel Road, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Hydel Road / DLW",
+        "specialties": [
+          "Cardiology",
+          "Cardiothoracic & Vascular Surgery",
+          "Neurosurgery",
+          "Oncology",
+          "Orthopaedics",
+          "Polytrauma",
+          "Urology"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2845,
+        "longitude": 82.9688
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9119601990",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902009",
+        "rmo_phone": "+91-542-2903009",
+        "sip_endpoint": "sip:casualty@apexhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_010",
+        "rohini_code": "8900080542010",
+        "id_source": "synthetic",
+        "hospital_name": "Heritage Hospitals",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "Lanka, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Lanka",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Cardiology",
+          "Nephrology",
+          "Orthopaedics",
+          "Critical Care"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2804,
+        "longitude": 82.9985
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-542-7181911",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902010",
+        "rmo_phone": "+91-542-2903010",
+        "sip_endpoint": "sip:casualty@heritagehospitals.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_011",
+        "rohini_code": "8900080542011",
+        "id_source": "synthetic",
+        "hospital_name": "Popular Hospital Varanasi",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "A-2 N-10/60, BLW Colony Road, near Flyover, Bajardiha, Varanasi, Uttar Pradesh 221106",
+        "pincode": "221106",
+        "locality": "Kakarmatta / Bajardiha",
+        "specialties": [
+          "Cardiology",
+          "CTVS",
+          "Neurology",
+          "Neurosurgery",
+          "Nephrology",
+          "Oncology",
+          "Orthopaedics",
+          "NICU/PICU"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2898,
+        "longitude": 82.9762
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-7800001896",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902011",
+        "rmo_phone": "+91-542-2903011",
+        "sip_endpoint": "sip:casualty@popularhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_012",
+        "rohini_code": "8900080542012",
+        "id_source": "synthetic",
+        "hospital_name": "Shubham Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "S-8/108-F-5A, Maqbool Alam Road, Khajuri Colony, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Khajuri Colony / Cantt",
+        "specialties": [
+          "Cardiology",
+          "Cardiothoracic Surgery",
+          "Nephrology",
+          "Urology",
+          "Neurology",
+          "Orthopaedics"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3358,
+        "longitude": 82.9891
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-7309777777",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902012",
+        "rmo_phone": "+91-542-2903012",
+        "sip_endpoint": "sip:casualty@shubhamhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_013",
+        "rohini_code": "8900080542013",
+        "id_source": "synthetic",
+        "hospital_name": "Laxmi Hospital (Ujala Cygnus Laxmi Super Speciality)",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "S-17/329, Roadways, Vijay Nagar Colony, Cantt, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Cantt",
+        "specialties": [
+          "Cardiology",
+          "Gastroenterology",
+          "Neurosciences",
+          "Orthopaedics",
+          "Joint Replacement",
+          "Complex Trauma"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3267,
+        "longitude": 82.9873
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9838881888",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902013",
+        "rmo_phone": "+91-542-2903013",
+        "sip_endpoint": "sip:casualty@laxmihospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_014",
+        "rohini_code": "8900080542014",
+        "id_source": "synthetic",
+        "hospital_name": "Infinity Care Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "S2/1-92, 93, Panchkoshi Road, Tagore Town, Orderly Bazar, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Orderly Bazar",
+        "specialties": [
+          "Cardiology",
+          "Orthopaedics",
+          "Neurology",
+          "Paediatrics",
+          "Gynaecology",
+          "General Surgery",
+          "Trauma"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3412,
+        "longitude": 82.9834
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-8303710006",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902014",
+        "rmo_phone": "+91-542-2903014",
+        "sip_endpoint": "sip:casualty@infinitycare.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_015",
+        "rohini_code": "8900080542015",
+        "id_source": "synthetic",
+        "hospital_name": "Maxwell Super Multi Speciality Hospital Pvt. Ltd.",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "N.H-2 Bypass, near Toll Tax Plaza, Dafi, Varanasi, Uttar Pradesh 221011",
+        "pincode": "221011",
+        "locality": "Dafi / NH-2 Bypass",
+        "specialties": [
+          "Interventional Cardiology",
+          "Neuro-Trauma",
+          "Nephrology",
+          "Urology",
+          "Oncology",
+          "Joint Replacement"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2498,
+        "longitude": 82.9715
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-7897991775",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902015",
+        "rmo_phone": "+91-542-2903015",
+        "sip_endpoint": "sip:casualty@maxwellhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_016",
+        "rohini_code": "8900080542016",
+        "id_source": "synthetic",
+        "hospital_name": "Galaxy Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "4,5,6,7, Dayal Enclave, Mahmoorganj Road, near Railway Station, Mahmoorganj, Varanasi, Uttar Pradesh 221010",
+        "pincode": "221010",
+        "locality": "Mahmoorganj",
+        "specialties": [
+          "Stroke Unit",
+          "Cardiology",
+          "ICU/CCU",
+          "Dialysis",
+          "General Surgery",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3056,
+        "longitude": 82.9814
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-8874205817",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902016",
+        "rmo_phone": "+91-542-2903016",
+        "sip_endpoint": "sip:casualty@galaxyhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_017",
+        "rohini_code": "8900080542017",
+        "id_source": "synthetic",
+        "hospital_name": "Ashirvad Multi Speciality Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "B-38, 1-C, Usha Gupta Lane, Birdopur, Mahmoorganj, Varanasi, Uttar Pradesh 221010",
+        "pincode": "221010",
+        "locality": "Mahmoorganj",
+        "specialties": [
+          "Cardiology",
+          "Obstetrics & Gynaecology",
+          "General Medicine",
+          "General Surgery"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3021,
+        "longitude": 82.9869
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9984991991",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902017",
+        "rmo_phone": "+91-542-2903017",
+        "sip_endpoint": "sip:casualty@ashirvadhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_018",
+        "rohini_code": "8900080542018",
+        "id_source": "synthetic",
+        "hospital_name": "Ganga Sewa Sadan Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "Industrial Estate Road, Chauraha, Chandpur, Varanasi, Uttar Pradesh 221106",
+        "pincode": "221106",
+        "locality": "Chandpur",
+        "specialties": [
+          "Trauma & Emergency",
+          "General Surgery",
+          "Obstetrics & Gynaecology",
+          "Orthopaedics"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3009,
+        "longitude": 82.9395
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9935208814",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902018",
+        "rmo_phone": "+91-542-2903018",
+        "sip_endpoint": "sip:casualty@gangasewasadan.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_019",
+        "rohini_code": "8900080542019",
+        "id_source": "synthetic",
+        "hospital_name": "Omega Plus Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "N-8/236-D-2, Sunderpur Road, Shree Ganesh Dham Colony, Sundarpur, Newada, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Sundarpur",
+        "specialties": [
+          "Orthopaedics",
+          "Trauma Surgery",
+          "General Surgery",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2791,
+        "longitude": 82.9825
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-7309373093",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902019",
+        "rmo_phone": "+91-542-2903019",
+        "sip_endpoint": "sip:casualty@omegaplus.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_020",
+        "rohini_code": "8900080542020",
+        "id_source": "synthetic",
+        "hospital_name": "Ajay Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "Central Jail Road, near J.P. Mehta Nagar Nigam Inter College, Kutcheri, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Kutcheri / Central Jail Road",
+        "specialties": [
+          "Orthopaedics",
+          "Trauma Care",
+          "General Surgery"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3372,
+        "longitude": 82.9768
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9839166667",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902020",
+        "rmo_phone": "+91-542-2903020",
+        "sip_endpoint": "sip:casualty@ajayhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_021",
+        "rohini_code": "8900080542021",
+        "id_source": "synthetic",
+        "hospital_name": "Panacea Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "B4-K, B36/44, Kabir Nagar Road, near Sanjay Shiksha Niketan, Durgakund, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Durgakund",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Orthopaedics",
+          "Urology"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2912,
+        "longitude": 82.9951
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-8001233070",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902021",
+        "rmo_phone": "+91-542-2903021",
+        "sip_endpoint": "sip:casualty@panaceahospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_022",
+        "rohini_code": "8900080542022",
+        "id_source": "synthetic",
+        "hospital_name": "Sudha Surgical Multi Speciality Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "S-2/1-9T & S-2/1-17K, Tagore Town Colony, Orderly Bazar, Bhojuveer, Varanasi, Uttar Pradesh 221002",
+        "pincode": "221002",
+        "locality": "Bhojuveer / Orderly Bazar",
+        "specialties": [
+          "General Surgery",
+          "Orthopaedics",
+          "Obstetrics & Gynaecology",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.3446,
+        "longitude": 82.9802
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-9517027644",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902022",
+        "rmo_phone": "+91-542-2903022",
+        "sip_endpoint": "sip:casualty@sudhasurgical.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_023",
+        "rohini_code": "8900080542023",
+        "id_source": "synthetic",
+        "hospital_name": "Peace Point Hospitals Pvt. Ltd.",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "72, Peace Point Road, Jawahar Nagar Colony, Bhelupur, Varanasi, Uttar Pradesh 221010",
+        "pincode": "221010",
+        "locality": "Bhelupur",
+        "specialties": [
+          "Mother & Child Care",
+          "Paediatrics",
+          "Emergency Care",
+          "General Surgery"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2994,
+        "longitude": 82.9908
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-8268888872",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902023",
+        "rmo_phone": "+91-542-2903023",
+        "sip_endpoint": "sip:casualty@peacepoint.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_024",
+        "rohini_code": "8900080542024",
+        "id_source": "synthetic",
+        "hospital_name": "Upkar Hospital",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "BHU Road, Kedar Nagar Colony, Brij Enclave Colony, Sundarpur, Nagwa, Varanasi, Uttar Pradesh 221005",
+        "pincode": "221005",
+        "locality": "Sundarpur / Nagwa",
+        "specialties": [
+          "General Medicine",
+          "General Surgery",
+          "Orthopaedics",
+          "Emergency"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2768,
+        "longitude": 82.9879
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-8115476767",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902024",
+        "rmo_phone": "+91-542-2903024",
+        "sip_endpoint": "sip:casualty@upkarhospital.pmjay.vns.internal"
+      }
+    },
+    {
+      "master_data": {
+        "pmjay_hospital_id": "HOSP_UP_VNS_025",
+        "rohini_code": "8900080542025",
+        "id_source": "synthetic",
+        "hospital_name": "Care Hospital Varanasi",
+        "classification": "Private Empanelled",
+        "is_public": false,
+        "postal_address": "Sunderpur DLW Road, near Allahabad Bank, Bhikharipur, Varanasi, Uttar Pradesh 221004",
+        "pincode": "221004",
+        "locality": "Bhikharipur",
+        "specialties": [
+          "Obstetrics & Gynaecology",
+          "Paediatrics",
+          "Ophthalmology",
+          "General Surgery"
+        ],
+        "emergency_24x7": true
+      },
+      "geospatial_coordinates": {
+        "latitude": 25.2861,
+        "longitude": 82.9719
+      },
+      "telephony_directory": {
+        "reception_phone": "+91-6388903581",
+        "reception_phone_source": "verified_public",
+        "casualty_desk_phone": "+91-542-2902025",
+        "rmo_phone": "+91-542-2903025",
+        "sip_endpoint": "sip:casualty@carehospital.pmjay.vns.internal"
+      }
+    }
+  ]
+}

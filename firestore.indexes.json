@@ -1,0 +1,40 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "hospitals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_active", "order": "ASCENDING" },
+        { "fieldPath": "empanelled_specialties", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "tier_rating", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "duty_rosters",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "hospital_id", "order": "ASCENDING" },
+        { "fieldPath": "specialty_code", "order": "ASCENDING" },
+        { "fieldPath": "shift_window", "order": "ASCENDING" },
+        { "fieldPath": "availability_status", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "routing_matrix",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "origin_id", "order": "ASCENDING" },
+        { "fieldPath": "road_distance_km", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "routing_matrix",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "origin_alias", "order": "ASCENDING" },
+        { "fieldPath": "road_distance_km", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

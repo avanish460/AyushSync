@@ -1,0 +1,3407 @@
+{
+  "snapshot_metadata": {
+    "as_of_timestamp": "2026-11-30T22:27:32+05:30",
+    "active_shift_window": "night (20:00-08:00 IST)",
+    "target_store": "Firestore / Vertex AI Search",
+    "total_facilities": 25,
+    "total_roster_slots": 252,
+    "data_provenance_note": "Synthetically seeded bed counters and specialist shift rosters keyed to the 25 Varanasi PM-JAY facilities."
+  },
+  "documents": [
+    {
+      "document_id": "HOSP9G13786",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP9G13786",
+      "rohini_code": "8900080542001",
+      "hospital_name": "Sir Sunderlal Hospital (IMS, BHU)",
+      "classification": "Public Tertiary / Central Government",
+      "geopoint": {
+        "latitude": 25.2746,
+        "longitude": 82.9994
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 40,
+          "available": 3,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 45,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 50,
+          "available": 8
+        },
+        "oxygen_supported_general_beds": {
+          "total": 180,
+          "available": 31
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP9G13786_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_MC_DAY_03",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_MC_NIGHT_03",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SN_DAY_04",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SN_NIGHT_04",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SB_DAY_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SB_NIGHT_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_MO_DAY_06",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_MO_NIGHT_06",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_ST_DAY_07",
+          "specialist_role": "Trauma Surgeon",
+          "hbp22_specialty_code": "ST",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_ST_NIGHT_07",
+          "specialist_role": "Trauma Surgeon",
+          "hbp22_specialty_code": "ST",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_ER_DAY_08",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_ER_NIGHT_08",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SG_DAY_09",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP9G13786_SG_NIGHT_09",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_002",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_002",
+      "rohini_code": "8900080542002",
+      "hospital_name": "Shri Shiv Prasad Gupt (SSPG) Divisional District Hospital",
+      "classification": "Public District Hospital",
+      "geopoint": {
+        "latitude": 25.3189,
+        "longitude": 83.0057
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 18,
+          "available": 0,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 12,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 20,
+          "available": 3
+        },
+        "oxygen_supported_general_beds": {
+          "total": 85,
+          "available": 14
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SB_DAY_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SB_NIGHT_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SO_DAY_04",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SO_NIGHT_04",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_ER_DAY_05",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_ER_NIGHT_05",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SG_DAY_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_002_SG_NIGHT_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_003",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_003",
+      "rohini_code": "8900080542003",
+      "hospital_name": "Pandit Deen Dayal Upadhyay (DDU) Government Hospital",
+      "classification": "Public District Hospital",
+      "geopoint": {
+        "latitude": 25.3512,
+        "longitude": 82.9916
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 18,
+          "available": 3,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 12,
+          "available": 3
+        },
+        "hdu_beds": {
+          "total": 20,
+          "available": 9
+        },
+        "oxygen_supported_general_beds": {
+          "total": 85,
+          "available": 17
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_ER_DAY_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_ER_NIGHT_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SB_DAY_04",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SB_NIGHT_04",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_MP_DAY_05",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_MP_NIGHT_05",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SG_DAY_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_003_SG_NIGHT_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_004",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_004",
+      "rohini_code": "8900080542004",
+      "hospital_name": "Lal Bahadur Shastri Hospital",
+      "classification": "Public District Hospital",
+      "geopoint": {
+        "latitude": 25.2714,
+        "longitude": 83.0285
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 18,
+          "available": 5,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 12,
+          "available": 2
+        },
+        "hdu_beds": {
+          "total": 20,
+          "available": 2
+        },
+        "oxygen_supported_general_beds": {
+          "total": 85,
+          "available": 13
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_ER_DAY_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_ER_NIGHT_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_004_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_005",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_005",
+      "rohini_code": "8900080542005",
+      "hospital_name": "Rajkiya Jila Mahila Chikitsalay (District Women Hospital)",
+      "classification": "Public District Hospital",
+      "geopoint": {
+        "latitude": 25.3195,
+        "longitude": 83.0064
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 18,
+          "available": 1,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 12,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 20,
+          "available": 6
+        },
+        "oxygen_supported_general_beds": {
+          "total": 85,
+          "available": 6
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_005_SO_DAY_01",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_005_SO_NIGHT_01",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_005_SG_DAY_02",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_005_SG_NIGHT_02",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_006",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_006",
+      "rohini_code": "8900080542006",
+      "hospital_name": "Homi Bhabha Cancer Hospital (Tata Memorial Centre)",
+      "classification": "Public Specialty / Autonomous Institute",
+      "geopoint": {
+        "latitude": 25.3118,
+        "longitude": 82.9742
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 2,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 4
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 2
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 1
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_MO_DAY_01",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_MO_NIGHT_01",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_SC_DAY_02",
+          "specialist_role": "Surgical Oncologist",
+          "hbp22_specialty_code": "SC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_SC_NIGHT_02",
+          "specialist_role": "Surgical Oncologist",
+          "hbp22_specialty_code": "SC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_MR_DAY_03",
+          "specialist_role": "Radiation Oncologist",
+          "hbp22_specialty_code": "MR",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_MR_NIGHT_03",
+          "specialist_role": "Radiation Oncologist",
+          "hbp22_specialty_code": "MR",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_006_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_007",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_007",
+      "rohini_code": "8900080542007",
+      "hospital_name": "Central Hospital BLW (Banaras Locomotive Works)",
+      "classification": "Public Railway Hospital",
+      "geopoint": {
+        "latitude": 25.2916,
+        "longitude": 82.9578
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 0,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 4
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 2
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 20
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SB_DAY_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SB_NIGHT_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_ER_DAY_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_ER_NIGHT_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_007_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_008",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_008",
+      "rohini_code": "8900080542008",
+      "hospital_name": "UCHC Durgakund (Urban Community Health Centre)",
+      "classification": "Public Community Health Centre",
+      "geopoint": {
+        "latitude": 25.2889,
+        "longitude": 82.9968
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 4,
+          "available": 0,
+          "status": "closed_after_hours"
+        },
+        "icu_ventilator_beds": {
+          "total": 0,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 4,
+          "available": 0
+        },
+        "oxygen_supported_general_beds": {
+          "total": 20,
+          "available": 0
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_008_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_008_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "off_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_008_SO_DAY_02",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_008_SO_NIGHT_02",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "off_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_009",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_009",
+      "rohini_code": "8900080542009",
+      "hospital_name": "Apex Super Specialty Hospital & Post Graduate Institute",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2845,
+        "longitude": 82.9688
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 20,
+          "available": 3,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 24,
+          "available": 4
+        },
+        "hdu_beds": {
+          "total": 28,
+          "available": 1
+        },
+        "oxygen_supported_general_beds": {
+          "total": 90,
+          "available": 14
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SV_DAY_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SV_NIGHT_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SN_DAY_03",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SN_NIGHT_03",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_MO_DAY_04",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_MO_NIGHT_04",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SB_DAY_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SB_NIGHT_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_ST_DAY_06",
+          "specialist_role": "Trauma Surgeon",
+          "hbp22_specialty_code": "ST",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_ST_NIGHT_06",
+          "specialist_role": "Trauma Surgeon",
+          "hbp22_specialty_code": "ST",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SU_DAY_07",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SU_NIGHT_07",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SG_DAY_08",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_009_SG_NIGHT_08",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_010",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_010",
+      "rohini_code": "8900080542010",
+      "hospital_name": "Heritage Hospitals",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2804,
+        "longitude": 82.9985
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 20,
+          "available": 5,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 24,
+          "available": 3
+        },
+        "hdu_beds": {
+          "total": 28,
+          "available": 10
+        },
+        "oxygen_supported_general_beds": {
+          "total": 90,
+          "available": 17
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MC_DAY_03",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MC_NIGHT_03",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_DAY_04",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_NIGHT_04",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_SB_DAY_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_SB_NIGHT_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_DAY_06",
+          "specialist_role": "Intensivist / Anaesthetist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_010_MG_NIGHT_06",
+          "specialist_role": "Intensivist / Anaesthetist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_011",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_011",
+      "rohini_code": "8900080542011",
+      "hospital_name": "Popular Hospital Varanasi",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2898,
+        "longitude": 82.9762
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 20,
+          "available": 7,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 24,
+          "available": 6
+        },
+        "hdu_beds": {
+          "total": 28,
+          "available": 4
+        },
+        "oxygen_supported_general_beds": {
+          "total": 90,
+          "available": 40
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SV_DAY_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SV_NIGHT_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SN_DAY_03",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SN_NIGHT_03",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MG_DAY_04",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MG_NIGHT_04",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MO_DAY_05",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_MO_NIGHT_05",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SB_DAY_06",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SB_NIGHT_06",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SG_DAY_07",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_011_SG_NIGHT_07",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_012",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_012",
+      "rohini_code": "8900080542012",
+      "hospital_name": "Shubham Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3358,
+        "longitude": 82.9891
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 3,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 2
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 0
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 6
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SV_DAY_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SV_NIGHT_02",
+          "specialist_role": "Cardiothoracic Surgeon",
+          "hbp22_specialty_code": "SV",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_MG_DAY_03",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_MG_NIGHT_03",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SU_DAY_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SU_NIGHT_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SB_DAY_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SB_NIGHT_05",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SG_DAY_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_012_SG_NIGHT_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_013",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_013",
+      "rohini_code": "8900080542013",
+      "hospital_name": "Laxmi Hospital (Ujala Cygnus Laxmi Super Speciality)",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3267,
+        "longitude": 82.9873
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 1,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 2
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 1
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 7
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SN_DAY_02",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SN_NIGHT_02",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SB_DAY_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SB_NIGHT_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_013_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_014",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_014",
+      "rohini_code": "8900080542014",
+      "hospital_name": "Infinity Care Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3412,
+        "longitude": 82.9834
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 2,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 1
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 1
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 16
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SB_DAY_02",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SB_NIGHT_02",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_MP_DAY_03",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_MP_NIGHT_03",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SO_DAY_04",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SO_NIGHT_04",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SG_DAY_05",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SG_NIGHT_05",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SG_DAY_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_014_SG_NIGHT_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_015",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_015",
+      "rohini_code": "8900080542015",
+      "hospital_name": "Maxwell Super Multi Speciality Hospital Pvt. Ltd.",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2498,
+        "longitude": 82.9715
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 1,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 3
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 4
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 2
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SN_DAY_02",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SN_NIGHT_02",
+          "specialist_role": "Neurosurgeon",
+          "hbp22_specialty_code": "SN",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MG_DAY_03",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MG_NIGHT_03",
+          "specialist_role": "Nephrologist",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SU_DAY_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SU_NIGHT_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MO_DAY_05",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_MO_NIGHT_05",
+          "specialist_role": "Medical Oncologist",
+          "hbp22_specialty_code": "MO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SG_DAY_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_015_SG_NIGHT_06",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_016",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_016",
+      "rohini_code": "8900080542016",
+      "hospital_name": "Galaxy Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3056,
+        "longitude": 82.9814
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 0,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 4
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 6
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 8
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_ER_DAY_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_ER_NIGHT_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_016_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_017",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_017",
+      "rohini_code": "8900080542017",
+      "hospital_name": "Ashirvad Multi Speciality Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3021,
+        "longitude": 82.9869
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 2,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 3
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 1
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 14
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_MC_DAY_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_MC_NIGHT_01",
+          "specialist_role": "Cardiologist",
+          "hbp22_specialty_code": "MC",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SO_DAY_02",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SO_NIGHT_02",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_MG_DAY_03",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_MG_NIGHT_03",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SG_DAY_04",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SG_NIGHT_04",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_017_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_018",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_018",
+      "rohini_code": "8900080542018",
+      "hospital_name": "Ganga Sewa Sadan Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3009,
+        "longitude": 82.9395
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 4,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 6
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 20
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_ER_DAY_01",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_ER_NIGHT_01",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SO_DAY_03",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SO_NIGHT_03",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SB_DAY_04",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SB_NIGHT_04",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_018_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_019",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_019",
+      "rohini_code": "8900080542019",
+      "hospital_name": "Omega Plus Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2791,
+        "longitude": 82.9825
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 2,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 1
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 4
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 16
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SB_DAY_01",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SB_NIGHT_01",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_ER_DAY_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_ER_NIGHT_03",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_019_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_020",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_020",
+      "rohini_code": "8900080542020",
+      "hospital_name": "Ajay Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3372,
+        "longitude": 82.9768
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 3,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 0
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 11
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SB_DAY_01",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SB_NIGHT_01",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SG_DAY_03",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_020_SG_NIGHT_03",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_021",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_021",
+      "rohini_code": "8900080542021",
+      "hospital_name": "Panacea Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2912,
+        "longitude": 82.9951
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 0,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 1
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 4
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 2
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SB_DAY_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SB_NIGHT_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SU_DAY_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SU_NIGHT_04",
+          "specialist_role": "Urologist",
+          "hbp22_specialty_code": "SU",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_021_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_022",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_022",
+      "rohini_code": "8900080542022",
+      "hospital_name": "Sudha Surgical Multi Speciality Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.3446,
+        "longitude": 82.9802
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 4,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 1
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 1
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 15
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SG_DAY_01",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SG_NIGHT_01",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SB_DAY_02",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SB_NIGHT_02",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SO_DAY_03",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SO_NIGHT_03",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_ER_DAY_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_ER_NIGHT_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_022_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_023",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_023",
+      "rohini_code": "8900080542023",
+      "hospital_name": "Peace Point Hospitals Pvt. Ltd.",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2994,
+        "longitude": 82.9908
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 1,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 4
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 6
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 6
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_MP_DAY_01",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_MP_NIGHT_01",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_ER_DAY_02",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_ER_NIGHT_02",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_SG_DAY_03",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_SG_NIGHT_03",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_call",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_SG_DAY_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_023_SG_NIGHT_04",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_024",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_024",
+      "rohini_code": "8900080542024",
+      "hospital_name": "Upkar Hospital",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2768,
+        "longitude": 82.9879
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 2,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 3
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 4
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 14
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_MG_DAY_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_MG_NIGHT_01",
+          "specialist_role": "General Physician",
+          "hbp22_specialty_code": "MG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SG_DAY_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SG_NIGHT_02",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SB_DAY_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SB_NIGHT_03",
+          "specialist_role": "Orthopaedic Surgeon",
+          "hbp22_specialty_code": "SB",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_ER_DAY_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_ER_NIGHT_04",
+          "specialist_role": "Emergency Medicine Physician",
+          "hbp22_specialty_code": "ER",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_024_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    },
+    {
+      "document_id": "HOSP_UP_VNS_025",
+      "collection": "pmjay_hospital_live_state",
+      "pmjay_hospital_id": "HOSP_UP_VNS_025",
+      "rohini_code": "8900080542025",
+      "hospital_name": "Care Hospital Varanasi",
+      "classification": "Private Empanelled",
+      "geopoint": {
+        "latitude": 25.2861,
+        "longitude": 82.9719
+      },
+      "last_verified_at": "2026-11-30T22:27:32+05:30",
+      "verification_mode": "synthetic_seeded_firestore_snapshot",
+      "bed_availability": {
+        "emergency_casualty_triage_beds": {
+          "total": 10,
+          "available": 1,
+          "status": "open_24x7"
+        },
+        "icu_ventilator_beds": {
+          "total": 10,
+          "available": 0
+        },
+        "hdu_beds": {
+          "total": 14,
+          "available": 2
+        },
+        "oxygen_supported_general_beds": {
+          "total": 45,
+          "available": 0
+        }
+      },
+      "specialist_roster": [
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SO_DAY_01",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SO_NIGHT_01",
+          "specialist_role": "Obstetrician & Gynaecologist",
+          "hbp22_specialty_code": "SO",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_MP_DAY_02",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_MP_NIGHT_02",
+          "specialist_role": "Paediatrician",
+          "hbp22_specialty_code": "MP",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SE_DAY_03",
+          "specialist_role": "Ophthalmologist",
+          "hbp22_specialty_code": "SE",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SE_NIGHT_03",
+          "specialist_role": "Ophthalmologist",
+          "hbp22_specialty_code": "SE",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SG_DAY_04",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SG_NIGHT_04",
+          "specialist_role": "General Surgeon",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SG_DAY_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "day",
+          "shift_window": "08:00-20:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": false,
+          "verification_source": "synthetic_seeded_state"
+        },
+        {
+          "roster_slot_id": "HOSP_UP_VNS_025_SG_NIGHT_05",
+          "specialist_role": "Anaesthetist",
+          "hbp22_specialty_code": "SG",
+          "shift_type": "night",
+          "shift_window": "20:00-08:00 IST",
+          "availability_status": "on_duty",
+          "is_currently_active_shift": true,
+          "verification_source": "synthetic_seeded_state"
+        }
+      ]
+    }
+  ]
+}
