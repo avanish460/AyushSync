@@ -11,7 +11,19 @@ variable "region" {
 }
 
 variable "gemini_live_model" {
-  description = "Gemini Live Multimodal API model identifier"
+  description = "Vertex AI Gemini Live Multimodal API model identifier"
   type        = string
-  default     = "gemini-2.0-flash-exp"
+  default     = "gemini-live-2.5-flash-native-audio"
+}
+
+variable "vertex_live_location" {
+  description = "Supported Vertex AI region for Gemini Live API"
+  type        = string
+  default     = "us-central1"
+}
+
+variable "vertex_text_location" {
+  description = "Vertex AI location for Gemini text reasoning"
+  type        = string
+  default     = "global"
 }

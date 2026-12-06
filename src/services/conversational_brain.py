@@ -28,6 +28,7 @@ from src.adk_agents.state_machine import AyushSyncOrchestrator
 from src.services.firestore_service import mask_abha
 from src.services.language_utils import detect_user_language
 from src.services.nearby_hospital_service import NearbyHospitalService
+from src.services.vertex_llm import generate_vertex_json
 from src.services.vertex_search_service import HINGLISH_CLINICAL_LEXICON
 from src.services.web_search_service import WebSearchHit, WebSearchService
 
@@ -205,72 +206,50 @@ class ConversationalBrain:
         user_text: str,
         history: list[dict[str, str]],
         system_instruction: str,
+        timeout_seconds: float = 3.5,
     ) -> Optional[dict[str, Any]]:
-        """Optionally invoke Gemini / Vertex AI / OpenAI-compatible LLM when funded."""
-        api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in {"1", "true", "yes"} or bool(
-            os.getenv("K_SERVICE")
-        )
-        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-
+        """Invoke Vertex AI Gemini (or funded API / OpenAI fallback) asynchronously."""
+        if self._gemini_disabled:
+            return None
         history_lines = "\n".join(
             f"{m.get('role', 'user').upper()}: {m.get('text', '')}" for m in history[-8:]
         )
         prompt = f"Conversation history:\n{history_lines}\n\nLatest user message: {user_text}"
+        return await generate_vertex_json(
+            prompt=prompt,
+            system_instruction=system_instruction,
+            timeout_seconds=timeout_seconds,
+        )
 
-        if (api_key or use_vertex) and not self._gemini_disabled:
-            try:
-                from google import genai
-                from google.genai import types
-
-                client = (
-                    genai.Client(
-                        vertexai=True,
-                        project=os.getenv("GCP_PROJECT", "ayushsync-production"),
-                        location=os.getenv("GCP_REGION", "asia-south1"),
-                    )
-                    if use_vertex
-                    else genai.Client(api_key=api_key)
-                )
-                resp = client.models.generate_content(
-                    model=os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash"),
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        response_mime_type="application/json",
-                        temperature=0.2,
-                    ),
-                )
-                if resp.text:
-                    return json.loads(resp.text)
-            except Exception as exc:
-                err_s = str(exc)
-                if "402" in err_s or "403" in err_s or "RESOURCE_EXHAUSTED" in err_s:
-                    self._gemini_disabled = True
-
-        if openai_key:
-            try:
-                base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-                model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-                async with httpx.AsyncClient(timeout=8.0) as client:
-                    r = await client.post(
-                        f"{base_url}/chat/completions",
-                        headers={"Authorization": f"Bearer {openai_key}"},
-                        json={
-                            "model": model,
-                            "response_format": {"type": "json_object"},
-                            "messages": [
-                                {"role": "system", "content": system_instruction},
-                                {"role": "user", "content": prompt},
-                            ],
-                        },
-                    )
-                    if r.status_code == 200:
-                        content = r.json()["choices"][0]["message"]["content"]
-                        return json.loads(content)
-            except Exception:
-                pass
-        return None
+    async def _polish_reply_with_vertex(
+        self,
+        stage_label: str,
+        user_text: str,
+        history: list[dict[str, str]],
+        grounded_facts: Any,
+        fallback_reply: str,
+        response_language: str,
+    ) -> str:
+        """Let Vertex AI Gemini phrase a natural response using ONLY verified facts."""
+        if self._gemini_disabled:
+            return fallback_reply
+        lang_label = "natural Indian English" if response_language == "en" else "natural code-switched Hinglish (Roman script)"
+        res = await self._try_llm_json(
+            user_text=user_text,
+            history=history,
+            system_instruction=(
+                f"You are AyushSync, an empathetic emergency healthcare assistant in Varanasi. "
+                f"Stage: {stage_label}. Reply in {lang_label} (1-3 concise sentences suitable for spoken voice). "
+                f"Use ONLY the verified facts below; never invent hospital names, bed counts, or phone numbers.\n"
+                f"Verified facts: {json.dumps(grounded_facts, ensure_ascii=False)}\n"
+                f"Draft fallback reply: {fallback_reply}\n"
+                f'Return JSON: {{"reply": "..."}}.'
+            ),
+            timeout_seconds=2.5,
+        )
+        if res and isinstance(res.get("reply"), str) and res["reply"].strip():
+            return res["reply"].strip()
+        return fallback_reply
 
     async def _answer_from_database(
         self,
@@ -484,6 +463,14 @@ class ConversationalBrain:
                     else "Ji batayein! Kya kisi ko abhi medical emergency hai, ya aap Varanasi ke kisi "
                     "Ayushman hospital, doctor, ya PM-JAY card ke baare mein jaankari chahte hain?"
                 )
+            reply = await self._polish_reply_with_vertex(
+                "CONVERSATIONAL_GREETING",
+                cleaned,
+                history,
+                {"role": "greeting", "city": "Varanasi", "scheme": "Ayushman Bharat PM-JAY"},
+                reply,
+                lang,
+            )
             return {
                 "session_id": session_id,
                 "current_state": "CONVERSATIONAL_REPLY",
@@ -544,6 +531,14 @@ class ConversationalBrain:
                     if prior_clarify == 0
                     else "Kripya bas patient ke main symptoms batayein (jaise dard, bukhar, saans ya chot kis jagah aur kitni severe hai), taki main turant sahi specialist aur khula Ayushman hospital check kar sakoon."
                 )
+            clarify_reply = await self._polish_reply_with_vertex(
+                "CLARIFY_SYMPTOMS",
+                cleaned,
+                history,
+                {"ask_for": ["symptoms", "location_or_area", "abha_card_optional"]},
+                clarify_reply,
+                lang,
+            )
             return {
                 "session_id": session_id,
                 "current_state": "CLARIFY_SYMPTOMS",
@@ -598,6 +593,14 @@ class ConversationalBrain:
                 cleaned, current_shift=current_shift, response_language=lang
             )
             if db_ans is not None:
+                voiced = await self._polish_reply_with_vertex(
+                    "DB_ANSWER",
+                    cleaned,
+                    history,
+                    db_ans["facts"],
+                    db_ans["answer_hindi"],
+                    lang,
+                )
                 return {
                     "session_id": session_id,
                     "current_state": "KNOWLEDGE_ANSWER",
@@ -606,7 +609,7 @@ class ConversationalBrain:
                     "knowledge_sources": db_ans["sources"],
                     "knowledge_facts": db_ans["facts"],
                     "response_language": lang,
-                    "final_voice_response_hindi": db_ans["answer_hindi"],
+                    "final_voice_response_hindi": voiced,
                 }
 
         # 5. Emergency Triage Pipeline (symptoms, trauma, 108, nearest hospital)

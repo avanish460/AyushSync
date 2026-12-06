@@ -1350,6 +1350,7 @@
       callPollTimer: null,
       wsPingTimer: null,
       audioUnlocked: false,
+      liveStreamActive: false,
       mobileView: "input"
     };
 
@@ -1560,7 +1561,11 @@
             const msg = JSON.parse(event.data);
             if (msg.type === "session_ready") {
               state.wsReady = true;
+              state.liveStreamActive = Boolean(msg.live_stream_active);
               el("wsStatusText").textContent = `Connected (${msg.jitter_buffer_ms}ms)`;
+              if (msg.gemini_live_model && msg.gemini_live_region) {
+                el("geminiInfo").textContent = `Live: ${msg.gemini_live_model} (${msg.gemini_live_region}) · Cloud Run: asia-south1`;
+              }
               logEvent("WS_READY", msg);
               if (state.wsPingTimer) clearInterval(state.wsPingTimer);
               state.wsPingTimer = setInterval(() => {
@@ -1812,7 +1817,9 @@
       if (voiceText) {
         el("agentSpeech").classList.remove("hidden");
         el("voiceText").textContent = `"${voiceText}"`;
-        speakResponse(voiceText, state.lastResponseLanguage);
+        if (!state.liveStreamActive) {
+          speakResponse(voiceText, state.lastResponseLanguage);
+        }
       } else {
         el("agentSpeech").classList.add("hidden");
       }

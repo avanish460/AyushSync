@@ -24,6 +24,7 @@ import httpx
 from src.adk_agents.agent2_roster_matcher import RankedHospital
 from src.services.firestore_service import FirestoreService
 from src.services.messaging_service import MessagingService
+from src.services.vertex_llm import generate_vertex_json
 
 
 @dataclass
@@ -427,6 +428,137 @@ class Agent3OutboundDesk:
             "<Response>"
             f'<Gather input="speech dtmf" language="{tts_lang}" speechTimeout="auto" numDigits="1" action="{turn_url}" method="POST">'
             f'<Say language="{tts_lang}">{xml_escape(follow_up)}</Say>'
+            "</Gather>"
+            f'<Say language="{tts_lang}">{xml_escape(no_reply)}</Say>'
+            "<Hangup/>"
+            "</Response>"
+        )
+
+    async def aprocess_twilio_desk_turn(
+        self,
+        call_id: str,
+        speech_result: str = "",
+        digits: str = "",
+    ) -> str:
+        """Async Vertex AI Gemini-powered two-way Twilio hospital conversation handler.
+
+        Uses Gemini (`gemini-2.5-flash` via Vertex AI) to understand nuanced hospital desk replies,
+        ask natural follow-up questions in English or Hinglish, and fall back safely to deterministic
+        rules if offline or timed out.
+        """
+        session = self.active_twilio_calls.get(call_id)
+        if session is None:
+            return '<Response><Say language="hi-IN">Dhanyawad, session samapt ho chuka hai.</Say><Hangup/></Response>'
+
+        reply_text = (speech_result or "").strip() or (f"DTMF {digits}" if digits else "[no speech]")
+        bed_label = self._bed_label(session.required_bed_type)
+        spoken_issue = self._clean_complaint_for_speech(session.chief_complaint)
+        transcript_lines = "\n".join(
+            f"{t['speaker']}: {t['text']}" for t in session.dialogue_transcript[-6:]
+        )
+
+        llm_turn = await generate_vertex_json(
+            prompt=(
+                f"Hospital: {session.hospital.hospital_name}\n"
+                f"Required Specialist: {session.hospital.specialist_role}\n"
+                f"Required Bed: {bed_label}\n"
+                f"Patient Emergency: {spoken_issue} (near {session.origin_landmark.replace('_', ' ')})\n"
+                f"Known Slots -> ayushman_accepted={session.ayushman_accepted}, ward_open={session.ward_open}, "
+                f"doctor_available={session.doctor_available}, bed_available={session.bed_available}\n"
+                f"Conversation so far:\n{transcript_lines}\n\n"
+                f"Latest hospital staff reply: {reply_text}"
+            ),
+            system_instruction=(
+                "You are AyushSync calling a hospital casualty desk on a live phone call. "
+                "Update the 4 boolean slots (true/false/null if unknown yet): "
+                "ayushman, ward_open, doctor, bed. Set outcome='CONFIRMED_AVAILABLE' only when ayushman=true, "
+                "doctor=true, and bed=true. If any slot is explicitly declined, set outcome to "
+                "'REJECTED_PMJAY_NOT_ACCEPTED', 'REJECTED_SPECIALIST_DELAY', or 'REJECTED_CAPACITY_FULL'. "
+                "Otherwise outcome='CONTINUE' and write a short, polite spoken reply (1-2 sentences) answering any "
+                "question asked and requesting only the missing confirmation(s). Match staff language ('en' or 'hinglish').\n"
+                'Return JSON: {"ayushman": bool|null, "ward_open": bool|null, "doctor": bool|null, "bed": bool|null, '
+                '"outcome": "CONTINUE|CONFIRMED_AVAILABLE|REJECTED_PMJAY_NOT_ACCEPTED|REJECTED_SPECIALIST_DELAY|REJECTED_CAPACITY_FULL", '
+                '"language": "en|hinglish", "reply_speech": "..."}.'
+            ),
+            timeout_seconds=2.4,
+        )
+
+        if not llm_turn:
+            return self.process_twilio_desk_turn(
+                call_id=call_id, speech_result=speech_result, digits=digits
+            )
+
+        session.dialogue_transcript.append({"speaker": session.hospital.hospital_name, "text": reply_text})
+        for slot_key, attr_name in (
+            ("ayushman", "ayushman_accepted"),
+            ("ward_open", "ward_open"),
+            ("doctor", "doctor_available"),
+            ("bed", "bed_available"),
+        ):
+            val = llm_turn.get(slot_key)
+            if isinstance(val, bool):
+                setattr(session, attr_name, val)
+
+        lang_val = str(llm_turn.get("language") or session.preferred_language).lower()
+        session.preferred_language = "en" if lang_val.startswith("en") else "hinglish"
+        is_en = session.preferred_language == "en"
+        tts_lang = "en-IN" if is_en else "hi-IN"
+
+        outcome = str(llm_turn.get("outcome") or "CONTINUE").upper()
+        if session.ayushman_accepted is False:
+            outcome = "REJECTED_PMJAY_NOT_ACCEPTED"
+        elif session.doctor_available is False:
+            outcome = "REJECTED_SPECIALIST_DELAY"
+        elif session.bed_available is False:
+            outcome = "REJECTED_CAPACITY_FULL"
+        elif session.ayushman_accepted and session.doctor_available and session.bed_available:
+            outcome = "CONFIRMED_AVAILABLE"
+
+        reply_speech = str(llm_turn.get("reply_speech") or "").strip()
+
+        if outcome in {
+            "CONFIRMED_AVAILABLE",
+            "REJECTED_PMJAY_NOT_ACCEPTED",
+            "REJECTED_SPECIALIST_DELAY",
+            "REJECTED_CAPACITY_FULL",
+        }:
+            if not reply_speech:
+                reply_speech = (
+                    "Thank you, booking confirmed!"
+                    if outcome == "CONFIRMED_AVAILABLE"
+                    else "Thank you, checking next hospital."
+                )
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply_speech})
+            session.final_outcome = outcome
+            session.final_reason_hindi = reply_text
+            session.done_event.set()
+            return f'<Response><Say language="{tts_lang}">{xml_escape(reply_speech)}</Say><Hangup/></Response>'
+
+        if session.ayushman_accepted is None:
+            session.current_question = "ayushman"
+        else:
+            session.current_question = "doctor_and_bed"
+
+        if not reply_speech:
+            reply_speech = (
+                f"Please confirm whether Ayushman card, emergency ward, {session.hospital.specialist_role}, and {bed_label} are available."
+                if is_en
+                else f"Kripya confirm karein kya Ayushman card, {session.hospital.specialist_role} aur {bed_label} available hain?"
+            )
+
+        session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply_speech})
+        turn_url = xml_escape(
+            f"{session.public_base_url}/api/v1/telephony/twilio/turn?call_id={quote(session.call_id)}"
+        )
+        no_reply = (
+            "No response received. Checking the next hospital now."
+            if is_en
+            else "Koi jawab nahi mila, main agle hospital se check karta hoon. Namaste."
+        )
+        return (
+            "<Response>"
+            f'<Gather input="speech dtmf" language="{tts_lang}" speechTimeout="auto" numDigits="1" action="{turn_url}" method="POST">'
+            f'<Say language="{tts_lang}">{xml_escape(reply_speech)}</Say>'
             "</Gather>"
             f'<Say language="{tts_lang}">{xml_escape(no_reply)}</Say>'
             "<Hangup/>"

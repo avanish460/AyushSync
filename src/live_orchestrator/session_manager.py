@@ -252,6 +252,8 @@ class SessionManager:
                 "session_id": session.session_id,
                 "jitter_buffer_ms": session.jitter_buffer.target_delay_ms,
                 "gemini_live_model": session.gemini_client.model,
+                "gemini_live_region": session.gemini_client.gcp_region,
+                "live_stream_active": session.gemini_client.is_live_stream_active,
             }
         )
 
@@ -460,6 +462,16 @@ class SessionManager:
                 session.pending_triage = None
 
             self.latest_results[session.session_id] = result
+            if (
+                session.gemini_client.is_live_stream_active
+                and result.get("final_voice_response_hindi")
+            ):
+                try:
+                    await session.gemini_client.send_text_turn(
+                        f"Speak this verified response naturally to the user: {result['final_voice_response_hindi']}"
+                    )
+                except Exception:
+                    pass
             metrics = session.latency_tracker.mark_first_audio_byte()
             try:
                 await websocket.send_json(

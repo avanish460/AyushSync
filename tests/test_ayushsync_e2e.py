@@ -828,6 +828,75 @@ def test_phase4_mobile_ui_pwa_routes_and_gcp_cloud_run_readiness(monkeypatch: py
     monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "true")
     monkeypatch.setenv("GCP_PROJECT", "test-gcp-proj")
     monkeypatch.setenv("GCP_REGION", "asia-south1")
+    monkeypatch.delenv("GEMINI_LIVE_MODEL", raising=False)
+    monkeypatch.delenv("VERTEX_LIVE_LOCATION", raising=False)
     vc = GeminiLiveClient(api_key="")
     assert vc.use_vertex is True
+    assert vc.model == "gemini-live-2.5-flash-native-audio"
+    assert vc.gcp_region == "us-central1"
     assert vc.is_live_api_configured is True
+
+    health_v = client.get("/health").json()
+    assert health_v["vertex_ai_enabled"] is True
+    assert health_v["vertex_live_location"] == "us-central1"
+    assert health_v["vertex_text_location"] == "global"
+    assert health_v["gemini_live_model"] == "gemini-live-2.5-flash-native-audio"
+
+
+@pytest.mark.asyncio
+async def test_phase4_vertex_llm_reasoning_on_caller_and_twilio_phone_turns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify end-to-end Vertex Gemini reasoning helper shapes both caller & Twilio phone turns."""
+    import src.adk_agents.agent3_outbound_desk as a3_mod
+    import src.services.conversational_brain as cb_mod
+    from src.adk_agents.agent3_outbound_desk import TwilioCallSession
+
+    fs = FirestoreService(use_local=True)
+    orch = AyushSyncOrchestrator(firestore_service=fs)
+    brain = cb_mod.ConversationalBrain(orchestrator=orch)
+
+    async def _mock_brain_vertex(**kwargs):
+        if "CONVERSATIONAL_GREETING" in kwargs.get("system_instruction", ""):
+            return {"reply": "Hello from Vertex Gemini! How can I assist with your emergency today?"}
+        return None
+
+    monkeypatch.setattr(cb_mod, "generate_vertex_json", _mock_brain_vertex)
+    g_res = await brain.handle_turn("s_vtx", "Hello", history=[])
+    assert g_res["final_voice_response_hindi"] == "Hello from Vertex Gemini! How can I assist with your emergency today?"
+
+    # Nuanced hospital reply on live Twilio webhook turn reasoned by Vertex Gemini
+    ranked = await orch.agent2.find_top_hospitals(
+        specialty_code="MC", origin_landmark="Varanasi_Cantt_Station", current_shift="night_20_08"
+    )
+    sess = TwilioCallSession(
+        call_id="vtx_call",
+        hospital=ranked[0],
+        chief_complaint="chest pain",
+        required_bed_type="icu_ventilator",
+        origin_landmark="Varanasi_Cantt_Station",
+        public_base_url="https://ayushsync.example.run.app",
+        preferred_language="en",
+    )
+    orch.agent3.active_twilio_calls["vtx_call"] = sess
+
+    async def _mock_twilio_vertex(**kwargs):
+        return {
+            "ayushman": True,
+            "ward_open": True,
+            "doctor": True,
+            "bed": True,
+            "outcome": "CONFIRMED_AVAILABLE",
+            "language": "en",
+            "reply_speech": "Wonderful, thank you! Please reserve ICU bed 2 with Dr. Sharma now.",
+        }
+
+    monkeypatch.setattr(a3_mod, "generate_vertex_json", _mock_twilio_vertex)
+    twiml = await orch.agent3.aprocess_twilio_desk_turn(
+        "vtx_call",
+        speech_result="Yes Ayushman works, Dr. Sharma is in emergency, ICU bed 2 is ready.",
+    )
+    assert "<Hangup/>" in twiml
+    assert 'language="en-IN"' in twiml
+    assert "ICU bed 2" in twiml
+    assert sess.final_outcome == "CONFIRMED_AVAILABLE"

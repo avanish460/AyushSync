@@ -152,6 +152,22 @@ resource "google_cloud_run_v2_service" "ayushsync_core" {
         name  = "GEMINI_LIVE_MODEL"
         value = var.gemini_live_model
       }
+      env {
+        name  = "GOOGLE_GENAI_USE_VERTEXAI"
+        value = "true"
+      }
+      env {
+        name  = "VERTEX_LIVE_LOCATION"
+        value = var.vertex_live_location
+      }
+      env {
+        name  = "VERTEX_TEXT_LOCATION"
+        value = var.vertex_text_location
+      }
+      env {
+        name  = "GEMINI_TEXT_MODEL"
+        value = "gemini-2.5-flash"
+      }
 
       env {
         name = "GEMINI_API_KEY"

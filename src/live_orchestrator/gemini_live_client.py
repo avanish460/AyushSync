@@ -193,15 +193,22 @@ class GeminiLiveClient:
         model: Optional[str] = None,
         api_key: Optional[str] = None,
         tool_handler: Optional[ToolHandler] = None,
+        live_location: Optional[str] = None,
     ) -> None:
-        self.model = model or os.getenv("GEMINI_LIVE_MODEL", "gemini-2.0-flash-exp")
-        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
         self.use_vertex = (
             os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in {"1", "true", "yes"}
-            or (bool(os.getenv("K_SERVICE")) and not self.api_key)
+            or bool(os.getenv("K_SERVICE"))
         )
+        default_model = (
+            "gemini-live-2.5-flash-native-audio" if self.use_vertex else "gemini-2.0-flash-exp"
+        )
+        self.model = model or os.getenv("GEMINI_LIVE_MODEL", default_model)
+        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
         self.gcp_project = os.getenv("GCP_PROJECT", "ayushsync-production")
-        self.gcp_region = os.getenv("GCP_REGION", "asia-south1")
+        self.gcp_region = (
+            live_location
+            or os.getenv("VERTEX_LIVE_LOCATION", "us-central1" if self.use_vertex else os.getenv("GCP_REGION", "asia-south1"))
+        )
         self.tool_handler = tool_handler
 
         self._client: Any = None
@@ -219,6 +226,10 @@ class GeminiLiveClient:
     @property
     def is_live_api_configured(self) -> bool:
         return bool(self.api_key or self.use_vertex)
+
+    @property
+    def is_live_stream_active(self) -> bool:
+        return self._live_session is not None
 
     async def connect(self) -> None:
         """Open bidirectional Gemini Live stream via Vertex AI or AI Studio, else local bridge."""
@@ -240,7 +251,7 @@ class GeminiLiveClient:
             else:
                 self._client = genai.Client(api_key=self.api_key)
             config = types.LiveConnectConfig(
-                response_modalities=["AUDIO"],
+                response_modalities=[types.Modality.AUDIO],
                 system_instruction=types.Content(
                     parts=[types.Part.from_text(text=GEMINI_LIVE_SYSTEM_PROMPT)]
                 ),
@@ -278,9 +289,14 @@ class GeminiLiveClient:
         if not self._connected or not pcm16_bytes:
             return
         if self._live_session is not None:
-            await self._live_session.send(
-                input={"data": pcm16_bytes, "mime_type": mime_type}
-            )
+            try:
+                from google.genai import types
+
+                await self._live_session.send_realtime_input(
+                    audio=types.Blob(data=pcm16_bytes, mime_type=mime_type)
+                )
+            except Exception:
+                pass
 
     async def send_text_turn(self, text: str) -> None:
         """Send an explicit text or control prompt into the live session."""
@@ -288,7 +304,10 @@ class GeminiLiveClient:
             return
         self._generation_cancelled.clear()
         if self._live_session is not None:
-            await self._live_session.send(input=text, end_of_turn=True)
+            try:
+                await self._live_session.send_realtime_input(text=text)
+            except Exception:
+                await self._live_session.send(input=text, end_of_turn=True)
 
     async def cancel_active_generation(self) -> int:
         """Immediately cancel server playback buffers and interrupt Gemini generation."""
@@ -379,9 +398,14 @@ class GeminiLiveClient:
                             }
                         )
                     if function_responses:
-                        await self._live_session.send(
-                            input={"function_responses": function_responses}
-                        )
+                        if hasattr(self._live_session, "send_tool_response"):
+                            await self._live_session.send_tool_response(
+                                function_responses=function_responses
+                            )
+                        else:
+                            await self._live_session.send(
+                                input={"function_responses": function_responses}
+                            )
         except asyncio.CancelledError:
             raise
         except Exception:

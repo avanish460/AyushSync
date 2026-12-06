@@ -136,9 +136,15 @@ async def health_check() -> dict[str, Any]:
         "status": "healthy",
         "service": "ayushsync-core",
         "region": os.getenv("GCP_REGION", "asia-south1"),
+        "vertex_live_location": os.getenv("VERTEX_LIVE_LOCATION", "us-central1" if use_vertex else "asia-south1"),
+        "vertex_text_location": os.getenv("VERTEX_TEXT_LOCATION", "global"),
         "firestore_local_mode": firestore_service.is_local_mode,
         "vertex_ai_enabled": use_vertex,
-        "gemini_live_model": os.getenv("GEMINI_LIVE_MODEL", "gemini-2.0-flash-exp"),
+        "gemini_live_model": os.getenv(
+            "GEMINI_LIVE_MODEL",
+            "gemini-live-2.5-flash-native-audio" if use_vertex else "gemini-2.0-flash-exp",
+        ),
+        "gemini_text_model": os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash"),
         "public_webhook_ready": bool(orchestrator.agent3.public_base_url),
         "unit_cost_baseline_inr": SessionCostLedger().breakdown_inr(),
     }
@@ -253,7 +259,7 @@ async def twilio_turn_webhook(request: Request, call_id: str = "") -> Response:
     form = parse_qs(raw_body)
     speech_result = (form.get("SpeechResult") or [""])[0]
     digits = (form.get("Digits") or [""])[0]
-    xml = orchestrator.agent3.process_twilio_desk_turn(
+    xml = await orchestrator.agent3.aprocess_twilio_desk_turn(
         call_id=call_id, speech_result=speech_result, digits=digits
     )
     return Response(content=xml, media_type="application/xml")
