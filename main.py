@@ -19,11 +19,13 @@ try:
 except ImportError:
     pass
 
+from src.adk_agents.agent1_triage import Agent1Triage
 from src.adk_agents.state_machine import AyushSyncOrchestrator
 from src.live_orchestrator.latency_tracker import SessionCostLedger
 from src.live_orchestrator.session_manager import (
     SessionManager,
     classify_confirmation_utterance,
+    match_selected_hospital,
 )
 from src.services.conversational_brain import ConversationalBrain
 from src.services.firestore_service import FirestoreService
@@ -42,6 +44,7 @@ orchestrator = AyushSyncOrchestrator(firestore_service=firestore_service)
 brain = ConversationalBrain(orchestrator=orchestrator)
 rest_histories: dict[str, list[dict[str, str]]] = {}
 rest_pending_triage: dict[str, dict[str, Any]] = {}
+rest_pending_location: dict[str, dict[str, Any]] = {}
 session_manager = SessionManager(
     firestore_service=firestore_service,
     orchestrator_callback=orchestrator.run_triage,
@@ -62,6 +65,8 @@ class TriageTurnRequest(BaseModel):
     caller_coordinates: Optional[dict[str, float]] = Field(default=None)
     simulated_desk_outcomes: Optional[dict[str, str]] = Field(default=None)
     preferred_language: Optional[str] = Field(default=None)
+    location_required: bool = Field(default=False)
+    selected_hospital_id: Optional[str] = Field(default=None)
 
 
 class HospitalQueryRequest(BaseModel):
@@ -163,10 +168,27 @@ async def run_triage_turn(req: TriageTurnRequest, request: Request) -> dict[str,
     effective_prior = req.prior_specialty_code
     effective_coords = req.caller_coordinates
     effective_lang = req.preferred_language
+    selected_hospital_id = req.selected_hospital_id
+
+    pending_loc = rest_pending_location.get(req.session_id)
+    if pending_loc is not None:
+        extracted_lm = Agent1Triage.extract_origin_landmark(req.transcript, "")
+        if req.origin_landmark or extracted_lm or req.caller_coordinates:
+            rest_pending_location.pop(req.session_id, None)
+            if extracted_lm and not req.origin_landmark:
+                effective_origin = extracted_lm
+            effective_transcript = f"{pending_loc['transcript']} ({req.transcript})"
+            effective_abha = effective_abha or pending_loc.get("abha_or_beneficiary_id")
+            effective_shift = effective_shift or pending_loc.get("current_shift")
+            effective_prior = effective_prior or pending_loc.get("prior_specialty_code")
+            effective_lang = effective_lang or pending_loc.get("preferred_language")
 
     if pending and not confirmed_flag:
-        intent = classify_confirmation_utterance(req.transcript)
-        if intent == "confirm":
+        matched_hid = selected_hospital_id or match_selected_hospital(
+            req.transcript, pending.get("hospital_options", [])
+        )
+        if matched_hid:
+            selected_hospital_id = matched_hid
             confirmed_flag = True
             effective_transcript = pending["transcript"]
             effective_origin = pending.get("origin_landmark", effective_origin)
@@ -175,23 +197,34 @@ async def run_triage_turn(req: TriageTurnRequest, request: Request) -> dict[str,
             effective_prior = effective_prior or pending.get("prior_specialty_code")
             effective_coords = effective_coords or pending.get("caller_coordinates")
             effective_lang = effective_lang or pending.get("preferred_language")
-        elif intent == "cancel":
-            rest_pending_triage.pop(req.session_id, None)
-            cancel_msg = (
-                "Theek hai, maine hospital desk call cancel kar diya hai. "
-                "Aap naye lakshan ya dusra hospital bata sakte hain."
-            )
-            hist.append({"role": "user", "text": req.transcript})
-            hist.append({"role": "assistant", "text": cancel_msg})
-            cancel_res = {
-                "session_id": req.session_id,
-                "current_state": "CONFIRMATION_CANCELLED",
-                "state_trace": ["SPOKEN_CONFIRMATION", "CONFIRMATION_CANCELLED"],
-                "final_voice_response_hindi": cancel_msg,
-                "ranked_hospitals": [],
-            }
-            session_manager.latest_results[req.session_id] = cancel_res
-            return cancel_res
+        else:
+            intent = classify_confirmation_utterance(req.transcript)
+            if intent == "confirm":
+                confirmed_flag = True
+                effective_transcript = pending["transcript"]
+                effective_origin = pending.get("origin_landmark", effective_origin)
+                effective_abha = effective_abha or pending.get("abha_or_beneficiary_id")
+                effective_shift = effective_shift or pending.get("current_shift")
+                effective_prior = effective_prior or pending.get("prior_specialty_code")
+                effective_coords = effective_coords or pending.get("caller_coordinates")
+                effective_lang = effective_lang or pending.get("preferred_language")
+            elif intent == "cancel":
+                rest_pending_triage.pop(req.session_id, None)
+                cancel_msg = (
+                    "Theek hai, maine hospital desk call cancel kar diya hai. "
+                    "Aap naye lakshan ya dusra hospital bata sakte hain."
+                )
+                hist.append({"role": "user", "text": req.transcript})
+                hist.append({"role": "assistant", "text": cancel_msg})
+                cancel_res = {
+                    "session_id": req.session_id,
+                    "current_state": "CONFIRMATION_CANCELLED",
+                    "state_trace": ["SPOKEN_CONFIRMATION", "CONFIRMATION_CANCELLED"],
+                    "final_voice_response_hindi": cancel_msg,
+                    "ranked_hospitals": [],
+                }
+                session_manager.latest_results[req.session_id] = cancel_res
+                return cancel_res
 
     result = await brain.handle_turn(
         session_id=req.session_id,
@@ -206,9 +239,35 @@ async def run_triage_turn(req: TriageTurnRequest, request: Request) -> dict[str,
         simulated_desk_outcomes=req.simulated_desk_outcomes,
         caller_coordinates=effective_coords,
         preferred_language=effective_lang,
+        location_required=req.location_required,
+        selected_hospital_id=selected_hospital_id,
     )
-    if result.get("current_state") == "SPOKEN_CONFIRMATION" and result.get("ranked_hospitals"):
+    if result.get("current_state") == "REQUIRE_LOCATION":
+        rest_pending_location[req.session_id] = {
+            "transcript": req.transcript,
+            "abha_or_beneficiary_id": effective_abha,
+            "current_shift": effective_shift,
+            "prior_specialty_code": (result.get("triage_assessment") or {}).get("specialty_code") or effective_prior,
+            "preferred_language": result.get("response_language") or effective_lang,
+        }
+    else:
+        rest_pending_location.pop(req.session_id, None)
+
+    if (
+        result.get("current_state") == "SPOKEN_CONFIRMATION"
+        and (
+            result.get("ranked_hospitals")
+            or (result.get("hospital_options_under_10km") or {}).get("ayushman_hospitals")
+            or (result.get("hospital_options_under_10km") or {}).get("non_ayushman_hospitals")
+        )
+    ):
         ta = result.get("triage_assessment") or {}
+        opts_10km = result.get("hospital_options_under_10km") or {}
+        merged_options = list(opts_10km.get("ayushman_hospitals") or []) + list(
+            opts_10km.get("non_ayushman_hospitals") or []
+        )
+        if not merged_options:
+            merged_options = list(result.get("ranked_hospitals") or [])
         rest_pending_triage[req.session_id] = {
             "transcript": effective_transcript,
             "origin_landmark": result.get("origin_landmark", effective_origin),
@@ -217,6 +276,7 @@ async def run_triage_turn(req: TriageTurnRequest, request: Request) -> dict[str,
             "prior_specialty_code": ta.get("specialty_code") or effective_prior,
             "caller_coordinates": effective_coords,
             "preferred_language": result.get("response_language") or effective_lang,
+            "hospital_options": merged_options,
         }
     else:
         rest_pending_triage.pop(req.session_id, None)

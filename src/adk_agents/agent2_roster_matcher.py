@@ -13,6 +13,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from src.services.firestore_service import FirestoreService
+from src.services.hospital_catalog import (
+    NON_AYUSHMAN_VARANASI_HOSPITALS,
+    format_location_label,
+    resolve_origin_coordinates,
+)
 
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 ROAD_TORTUOSITY_FACTOR = 1.32
@@ -87,6 +92,17 @@ class RankedHospital:
     doctor_status: str = "on_duty"
     shift_window_display: str = ""
     verification_source: str = ""
+
+
+@dataclass
+class RadiusDiscoveryResult:
+    location_label: str
+    radius_km: float
+    nearest_ayushman_km: Optional[float]
+    ayushman_under_10km: list[RankedHospital]
+    non_ayushman_closer: list[RankedHospital]
+    non_ayushman_under_10km: list[RankedHospital]
+    all_candidates_by_id: dict[str, RankedHospital]
 
 
 class Agent2RosterMatcher:
@@ -195,10 +211,24 @@ class Agent2RosterMatcher:
                     )
                 else:
                     route = routes_by_hosp.get(hid, {})
-                    distance_km = float(route.get("road_distance_km", 10.0))
-                    eta_min = int(
-                        route.get("night_travel_time_min" if is_night else "peak_travel_time_min", 20)
-                    )
+                    if route:
+                        distance_km = float(route.get("road_distance_km", 10.0))
+                        eta_min = int(
+                            route.get("night_travel_time_min" if is_night else "peak_travel_time_min", 20)
+                        )
+                    else:
+                        origin_coords = resolve_origin_coordinates(origin_landmark)
+                        if origin_coords and "latitude" in geo and "longitude" in geo:
+                            distance_km, eta_min = compute_live_route_metrics(
+                                origin_coords[0],
+                                origin_coords[1],
+                                float(geo["latitude"]),
+                                float(geo["longitude"]),
+                                is_night=is_night,
+                            )
+                        else:
+                            distance_km = 10.0
+                            eta_min = 20
                 tier_rating = float(hosp.get("tier_rating", 4.0))
 
                 # Small exact-specialty bonus so direct HBP match beats fallback specialty
@@ -254,3 +284,125 @@ class Agent2RosterMatcher:
         for idx, item in enumerate(ranked, start=1):
             item.rank = idx
         return ranked
+
+    async def find_hospitals_within_radius(
+        self,
+        specialty_code: str,
+        origin_landmark: str,
+        requires_icu: bool = True,
+        current_shift: Optional[str] = None,
+        max_radius_km: float = 10.0,
+        exclude_hospital_ids: Optional[set[str]] = None,
+        caller_coordinates: Optional[dict[str, float]] = None,
+    ) -> RadiusDiscoveryResult:
+        """Discover all open PM-JAY hospitals <= max_radius_km AND closer Non-PM-JAY options."""
+        shift = current_shift or self.get_current_ist_shift()
+        is_night = shift == "night_20_08"
+        excluded = exclude_hospital_ids or set()
+        origin_coords = resolve_origin_coordinates(origin_landmark, caller_coordinates)
+
+        all_pmjay = await self.find_top_hospitals(
+            specialty_code=specialty_code,
+            origin_landmark=origin_landmark,
+            requires_icu=requires_icu,
+            current_shift=shift,
+            top_k=50,
+            prefer_nearest=True,
+            exclude_hospital_ids=excluded,
+            caller_coordinates=caller_coordinates,
+        )
+        pmjay_under_10 = sorted(
+            [h for h in all_pmjay if h.distance_km <= max_radius_km],
+            key=lambda h: (h.distance_km, h.eta_minutes, -h.icu_beds_free),
+        )
+        for idx, h in enumerate(pmjay_under_10, start=1):
+            h.rank = idx
+
+        # Determine threshold for "closer than the Ayushman hospital"
+        if pmjay_under_10:
+            nearest_ayushman_km: Optional[float] = pmjay_under_10[0].distance_km
+        elif all_pmjay:
+            nearest_ayushman_km = min(h.distance_km for h in all_pmjay)
+        else:
+            nearest_ayushman_km = None
+
+        non_ayushman_under_10: list[RankedHospital] = []
+        if origin_coords is not None:
+            o_lat, o_lon = origin_coords
+            for raw in NON_AYUSHMAN_VARANASI_HOSPITALS:
+                hid = raw["hospital_id"]
+                if hid in excluded:
+                    continue
+                if is_night and not raw.get("emergency_24x7", True):
+                    continue
+                if requires_icu and int(raw.get("icu_beds_free", 0)) <= 0:
+                    continue
+                geo = raw["geo_point"]
+                dist_km, eta_min = compute_live_route_metrics(
+                    o_lat, o_lon, float(geo["latitude"]), float(geo["longitude"]), is_night=is_night
+                )
+                if dist_km > max_radius_km:
+                    continue
+                spec_roles = raw.get("specialist_roles", {})
+                role = spec_roles.get(specialty_code) or raw.get("default_specialist", "Emergency Physician")
+                doc_copy = dict(raw)
+                doc_copy["emergency_gate"] = {
+                    "google_maps_navigation_url": (
+                        "https://www.google.com/maps/dir/?api=1"
+                        f"&origin={o_lat},{o_lon}"
+                        f"&destination={geo['latitude']},{geo['longitude']}"
+                        "&travelmode=driving"
+                    )
+                }
+                non_ayushman_under_10.append(
+                    RankedHospital(
+                        rank=0,
+                        hospital_id=hid,
+                        hospital_name=raw["hospital_name"],
+                        facility_type=raw.get("facility_type", "private_non_pmjay"),
+                        tier_rating=float(raw.get("tier_rating", 4.0)),
+                        matched_specialty_code=specialty_code,
+                        specialist_role=role,
+                        shift_window=shift,
+                        casualty_beds_free=int(raw.get("casualty_beds_free", 2)),
+                        icu_beds_free=int(raw.get("icu_beds_free", 1)),
+                        hdu_beds_free=int(raw.get("hdu_beds_free", 2)),
+                        distance_km=dist_km,
+                        eta_minutes=eta_min,
+                        rank_score=round(max(10.0, 100.0 - dist_km * 7.5), 2),
+                        casualty_desk_phone=raw["contact"]["casualty_desk_phone"],
+                        rmo_phone=raw["contact"]["rmo_emergency_mobile"],
+                        sip_endpoint=raw["contact"]["sip_endpoint"],
+                        address=raw["address"],
+                        hospital_doc=doc_copy,
+                        is_open_24x7=bool(raw.get("emergency_24x7", True)),
+                        pmjay_empanelled=False,
+                        doctor_status="on_duty",
+                        shift_window_display="24x7 Emergency" if is_night else "Day Shift",
+                        verification_source="Local Non-PM-JAY Registry",
+                    )
+                )
+
+        non_ayushman_under_10.sort(key=lambda h: (h.distance_km, h.eta_minutes))
+        for idx, h in enumerate(non_ayushman_under_10, start=1):
+            h.rank = idx
+
+        non_ayushman_closer = [
+            h
+            for h in non_ayushman_under_10
+            if (nearest_ayushman_km is None or h.distance_km < nearest_ayushman_km)
+        ]
+
+        candidates_by_id: dict[str, RankedHospital] = {h.hospital_id: h for h in all_pmjay}
+        for h in non_ayushman_under_10:
+            candidates_by_id[h.hospital_id] = h
+
+        return RadiusDiscoveryResult(
+            location_label=format_location_label(origin_landmark, caller_coordinates),
+            radius_km=max_radius_km,
+            nearest_ayushman_km=nearest_ayushman_km,
+            ayushman_under_10km=pmjay_under_10,
+            non_ayushman_closer=non_ayushman_closer,
+            non_ayushman_under_10km=non_ayushman_under_10,
+            all_candidates_by_id=candidates_by_id,
+        )

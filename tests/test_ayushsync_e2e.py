@@ -194,6 +194,14 @@ async def test_phase4_beta_polytrauma_108_and_cantt_override() -> None:
     assert any("Laxmi" in h["hospital_name"] for h in override["ranked_hospitals"])
 
 
+def _recv_ws_triage(ws: Any) -> dict[str, Any]:
+    """Receive the next triage/control payload, skipping async live audio/status frames."""
+    msg = ws.receive_json()
+    while msg.get("type") in {"call_status", "heartbeat", "audio_egress", "latency_telemetry"}:
+        msg = ws.receive_json()
+    return msg
+
+
 def test_phase3_fastapi_health_and_websocket_barge_in() -> None:
     client = TestClient(app)
     ui = client.get("/")
@@ -220,16 +228,14 @@ def test_phase3_fastapi_health_and_websocket_barge_in() -> None:
                 "user_confirmed_outbound": False,
             }
         )
-        triage_msg = ws.receive_json()
+        triage_msg = _recv_ws_triage(ws)
         assert triage_msg["type"] == "triage_response"
         assert triage_msg["result"]["current_state"] == "SPOKEN_CONFIRMATION"
         assert triage_msg["result"]["triage_assessment"]["specialty_code"] == "MC"
 
         # Voice/text confirmation on subsequent turn proceeds to HANDOVER_PREAUTH
         ws.send_json({"type": "text_utterance", "text": "Haan, call karo"})
-        confirmed_msg = ws.receive_json()
-        while confirmed_msg.get("type") in {"call_status", "heartbeat"}:
-            confirmed_msg = ws.receive_json()
+        confirmed_msg = _recv_ws_triage(ws)
         assert confirmed_msg["type"] == "triage_response"
         assert confirmed_msg["result"]["current_state"] == "HANDOVER_PREAUTH"
         assert confirmed_msg["result"]["preauth_handover"]["preauth_token"].startswith("PMJ-VNS-")
@@ -243,11 +249,11 @@ def test_phase3_fastapi_health_and_websocket_barge_in() -> None:
                 "current_shift": "night_20_08",
             }
         )
-        pending_msg = ws.receive_json()
+        pending_msg = _recv_ws_triage(ws)
         assert pending_msg["result"]["current_state"] == "SPOKEN_CONFIRMATION"
 
         ws.send_json({"type": "text_utterance", "text": "Nahi, cancel karo"})
-        cancelled_msg = ws.receive_json()
+        cancelled_msg = _recv_ws_triage(ws)
         assert cancelled_msg["result"]["current_state"] == "CONFIRMATION_CANCELLED"
 
         ws.send_json(
@@ -258,7 +264,7 @@ def test_phase3_fastapi_health_and_websocket_barge_in() -> None:
                 "timestamp_ms": int(time.time() * 1000) - 20,
             }
         )
-        ack = ws.receive_json()
+        ack = _recv_ws_triage(ws)
         assert ack["event"] == "playback_flushed"
         assert ack["cutoff_ms"] < 250.0
 
@@ -343,15 +349,13 @@ async def test_phase4_live_gps_coordinates_ranking_and_maps_route() -> None:
                 "current_shift": "night_20_08",
             }
         )
-        triage_msg = ws.receive_json()
+        triage_msg = _recv_ws_triage(ws)
         assert triage_msg["result"]["current_state"] == "SPOKEN_CONFIRMATION"
         ws_ids = {h["hospital_id"] for h in triage_msg["result"]["ranked_hospitals"]}
         assert "HOSP9G13786" in ws_ids
 
         ws.send_json({"type": "text_utterance", "text": "Yes, call karo"})
-        confirmed = ws.receive_json()
-        while confirmed.get("type") in {"call_status", "heartbeat"}:
-            confirmed = ws.receive_json()
+        confirmed = _recv_ws_triage(ws)
         assert confirmed["result"]["current_state"] == "HANDOVER_PREAUTH"
         assert "&origin=25.2745,82.9996" in confirmed["result"]["preauth_handover"]["google_maps_url"]
 
@@ -588,12 +592,12 @@ def test_phase4_full_e2e_caller_discovery_then_twilio_call_and_bed_booking() -> 
 
         # Turn 1: Greeting -> Conversational welcome
         ws.send_json({"type": "text_utterance", "text": "Hello"})
-        m1 = ws.receive_json()["result"]
+        m1 = _recv_ws_triage(ws)["result"]
         assert m1["current_state"] == "CONVERSATIONAL_REPLY"
 
         # Turn 2: Vague help request -> Agent asks what symptom/issue the patient has (NO premature hospital call!)
         ws.send_json({"type": "text_utterance", "text": "Mere papa bimaar hain, madad chahiye"})
-        m2 = ws.receive_json()["result"]
+        m2 = _recv_ws_triage(ws)["result"]
         assert m2["current_state"] == "CLARIFY_SYMPTOMS"
         assert m2["ranked_hospitals"] == []
 
@@ -607,7 +611,7 @@ def test_phase4_full_e2e_caller_discovery_then_twilio_call_and_bed_booking() -> 
                 "caller_coordinates": {"latitude": 25.2746, "longitude": 82.9994},
             }
         )
-        m3 = ws.receive_json()["result"]
+        m3 = _recv_ws_triage(ws)["result"]
         assert m3["current_state"] == "SPOKEN_CONFIRMATION"
         assert m3["triage_assessment"]["specialty_code"] == "MC"
         assert len(m3["ranked_hospitals"]) >= 1
@@ -621,9 +625,7 @@ def test_phase4_full_e2e_caller_discovery_then_twilio_call_and_bed_booking() -> 
                 "simulated_desk_outcomes": {m3["ranked_hospitals"][0]["hospital_id"]: "CONFIRMED_AVAILABLE"},
             }
         )
-        m4_msg = ws.receive_json()
-        while m4_msg.get("type") in {"call_status", "heartbeat"}:
-            m4_msg = ws.receive_json()
+        m4_msg = _recv_ws_triage(ws)
         m4 = m4_msg["result"]
         assert m4["current_state"] == "HANDOVER_PREAUTH"
         assert m4["preauth_handover"]["preauth_token"].startswith("PMJ-VNS-")
@@ -709,11 +711,14 @@ def test_phase4_english_bilingual_ws_ping_and_latest_endpoint() -> None:
 
         # Ping keepalive works cleanly
         ws.send_json({"type": "ping"})
-        assert ws.receive_json()["type"] == "pong"
+        pong_msg = ws.receive_json()
+        while pong_msg.get("type") in {"audio_egress", "latency_telemetry"}:
+            pong_msg = ws.receive_json()
+        assert pong_msg["type"] == "pong"
 
         # 1. English greeting & clarification
         ws.send_json({"type": "text_utterance", "text": "I need help"})
-        clarify = ws.receive_json()["result"]
+        clarify = _recv_ws_triage(ws)["result"]
         assert clarify["current_state"] == "CLARIFY_SYMPTOMS"
         assert clarify["response_language"] == "en"
         assert "Please tell me what symptoms" in clarify["final_voice_response_hindi"]
@@ -726,7 +731,7 @@ def test_phase4_english_bilingual_ws_ping_and_latest_endpoint() -> None:
                 "current_shift": "night_20_08",
             }
         )
-        sp_conf = ws.receive_json()["result"]
+        sp_conf = _recv_ws_triage(ws)["result"]
         assert sp_conf["current_state"] == "SPOKEN_CONFIRMATION"
         assert sp_conf["response_language"] == "en"
         assert "Should I call the hospital desk" in sp_conf["final_voice_response_hindi"]
@@ -741,9 +746,11 @@ def test_phase4_english_bilingual_ws_ping_and_latest_endpoint() -> None:
             }
         )
         msg_a = ws.receive_json()
+        while msg_a.get("type") in {"heartbeat", "audio_egress", "latency_telemetry"}:
+            msg_a = ws.receive_json()
         if msg_a["type"] == "call_status":
             assert msg_a["status"] == "in_progress"
-            msg_b = ws.receive_json()
+            msg_b = _recv_ws_triage(ws)
         else:
             msg_b = msg_a
         assert msg_b["type"] == "triage_response"
@@ -808,6 +815,8 @@ def test_phase4_mobile_ui_pwa_routes_and_gcp_cloud_run_readiness(monkeypatch: py
     assert "mobile-bottom-dock" in html
     assert "mobileTabs" in html
     assert "@container" in html
+    assert "triggerInitialVoiceGreeting" in html
+    assert "hasGreetedCaller" in html
 
     # Cloud Run proxy headers dynamically configure Twilio webhook base URL when unset
     prev_url = app_orch.agent3.public_base_url
@@ -841,6 +850,22 @@ def test_phase4_mobile_ui_pwa_routes_and_gcp_cloud_run_readiness(monkeypatch: py
     assert health_v["vertex_live_location"] == "us-central1"
     assert health_v["vertex_text_location"] == "global"
     assert health_v["gemini_live_model"] == "gemini-live-2.5-flash-native-audio"
+
+    # First-tap conversational greeting describes AyushSync's emergency, bed-booking, 108 & PM-JAY help
+    r_hello = client.post("/api/v1/triage/turn", json={"session_id": "greet_en_1", "transcript": "Hello"})
+    assert r_hello.status_code == 200
+    g_en = r_hello.json()
+    assert g_en["current_state"] == "CONVERSATIONAL_REPLY"
+    assert "AyushSync" in g_en["final_voice_response_hindi"]
+    assert "hospital" in g_en["final_voice_response_hindi"].lower()
+    assert "108" in g_en["final_voice_response_hindi"] or "bed" in g_en["final_voice_response_hindi"].lower()
+
+    r_namaste = client.post("/api/v1/triage/turn", json={"session_id": "greet_hi_1", "transcript": "Namaste"})
+    assert r_namaste.status_code == 200
+    g_hi = r_namaste.json()
+    assert g_hi["current_state"] == "CONVERSATIONAL_REPLY"
+    assert "AyushSync" in g_hi["final_voice_response_hindi"]
+    assert "hospital" in g_hi["final_voice_response_hindi"].lower()
 
 
 @pytest.mark.asyncio
@@ -900,3 +925,114 @@ async def test_phase4_vertex_llm_reasoning_on_caller_and_twilio_phone_turns(
     assert 'language="en-IN"' in twiml
     assert "ICU bed 2" in twiml
     assert sess.final_outcome == "CONFIRMED_AVAILABLE"
+
+
+def test_phase4_mandatory_location_10km_ayushman_and_non_ayushman_whatsapp_booking() -> None:
+    """Verify mandatory location, <10 km PM-JAY + closer Non-Ayushman discovery, choice, call, & WhatsApp."""
+    client = TestClient(app)
+
+    # 1. Location is mandatory when unset & location_required=True
+    r1 = client.post(
+        "/api/v1/triage/turn",
+        json={
+            "session_id": "sess_loc_10km",
+            "transcript": "My father has severe chest pain and sweating",
+            "origin_landmark": "",
+            "location_required": True,
+            "current_shift": "night_20_08",
+            "caller_phone": "+919988776655",
+        },
+    )
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["current_state"] == "REQUIRE_LOCATION"
+    assert "location" in d1["final_voice_response_hindi"].lower()
+
+    # 2. User provides area -> resumes cardiac triage & returns ALL <=10 km PM-JAY + closer Non-PM-JAY options
+    r2 = client.post(
+        "/api/v1/triage/turn",
+        json={
+            "session_id": "sess_loc_10km",
+            "transcript": "I am near Godowlia Chowk",
+            "origin_landmark": "",
+            "location_required": True,
+            "current_shift": "night_20_08",
+            "caller_phone": "+919988776655",
+        },
+    )
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["current_state"] == "SPOKEN_CONFIRMATION"
+    opts = d2["hospital_options_under_10km"]
+    pmjay_list = opts["ayushman_hospitals"]
+    non_pm_closer = opts["non_ayushman_closer_hospitals"]
+    assert len(pmjay_list) >= 3
+    assert all(h["distance_km"] <= 10.0 and h["pmjay_empanelled"] is True for h in pmjay_list)
+    assert len(non_pm_closer) >= 1
+    nearest_pm_km = pmjay_list[0]["distance_km"]
+    assert all(h["distance_km"] < nearest_pm_km and h["pmjay_empanelled"] is False for h in non_pm_closer)
+    assert "km" in d2["final_voice_response_hindi"].lower()
+    assert "ayushman" in d2["final_voice_response_hindi"].lower()
+
+    # 3. User picks the closer Non-Ayushman hospital by name -> Agent 3 calls, verifies doctor & bed, & sends WhatsApp
+    chosen_non = non_pm_closer[0]
+    r3 = client.post(
+        "/api/v1/triage/turn",
+        json={
+            "session_id": "sess_loc_10km",
+            "transcript": f"Call and book {chosen_non['hospital_name']}",
+            "caller_phone": "+919988776655",
+        },
+    )
+    assert r3.status_code == 200
+    d3 = r3.json()
+    assert d3["current_state"] == "HANDOVER_PREAUTH"
+    handover = d3["preauth_handover"]
+    assert handover["hospital_id"] == chosen_non["hospital_id"]
+    assert handover["pmjay_empanelled"] is False
+    assert handover["preauth_token"].startswith("EMG-VNS-")
+    assert handover["bed_reserved"] is True
+    assert handover["hospital_phone"] == chosen_non["casualty_desk_phone"]
+    assert "https://wa.me/919988776655?text=" in handover["whatsapp_share_url"]
+    assert "google.com/maps/dir/" in handover["whatsapp_message_text"]
+    assert chosen_non["casualty_desk_phone"] in handover["whatsapp_message_text"]
+
+    # 4. Separate WebSocket flow selecting a PM-JAY hospital within 10 km
+    with client.websocket_connect("/ws/voice-triage/sess_ws_select_pmjay") as ws:
+        ws.receive_json()  # session_ready
+        ws.send_json(
+            {
+                "type": "text_utterance",
+                "text": "Mere papa ko sine mein dard ho raha hai",
+                "origin_landmark": "Lanka_BHU",
+                "location_required": True,
+                "current_shift": "night_20_08",
+                "caller_phone": "+919876543210",
+            }
+        )
+        msg1 = ws.receive_json()
+        while msg1.get("type") in {"call_status", "heartbeat", "audio_egress", "latency_telemetry"}:
+            msg1 = ws.receive_json()
+        sp = msg1["result"]
+        assert sp["current_state"] == "SPOKEN_CONFIRMATION"
+        ayush_opts = sp["hospital_options_under_10km"]["ayushman_hospitals"]
+        assert len(ayush_opts) >= 2
+        target_pm = ayush_opts[-1]
+
+        ws.send_json(
+            {
+                "type": "text_utterance",
+                "text": f"Select and book {target_pm['hospital_name']}",
+                "selected_hospital_id": target_pm["hospital_id"],
+                "user_confirmed_outbound": True,
+                "caller_phone": "+919876543210",
+            }
+        )
+        msg2 = ws.receive_json()
+        while msg2.get("type") in {"call_status", "heartbeat", "audio_egress", "latency_telemetry"}:
+            msg2 = ws.receive_json()
+        booked = msg2["result"]
+        assert booked["current_state"] == "HANDOVER_PREAUTH"
+        assert booked["preauth_handover"]["hospital_id"] == target_pm["hospital_id"]
+        assert booked["preauth_handover"]["preauth_token"].startswith("PMJ-VNS-")
+        assert "https://wa.me/919876543210?text=" in booked["preauth_handover"]["whatsapp_share_url"]

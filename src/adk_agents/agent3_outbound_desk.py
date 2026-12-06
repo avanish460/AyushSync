@@ -150,27 +150,47 @@ class Agent3OutboundDesk:
         return cleaned or (chief_complaint or "emergency")
 
     def build_opening_twiml(self, session: TwilioCallSession) -> str:
-        """Generate Turn-1 human-like bilingual (English / Hinglish) greeting asking Ayushman first."""
+        """Generate Turn-1 human-like bilingual (English / Hinglish) greeting."""
         bed_label = self._bed_label(session.required_bed_type)
         spoken_issue = self._clean_complaint_for_speech(session.chief_complaint)
         loc_name = session.origin_landmark.replace("_", " ")
+        is_pmjay = bool(getattr(session.hospital, "pmjay_empanelled", True))
+        if not is_pmjay:
+            session.ayushman_accepted = True
+            session.current_question = "doctor_and_bed"
         if session.preferred_language == "en":
             tts_lang = "en-IN"
-            opening = (
-                f"Hello, I am calling from AyushSync PM-JAY emergency desk. "
-                f"We have an emergency patient near {loc_name} with {spoken_issue}, "
-                f"and we need a {session.hospital.specialist_role} and {bed_label}. "
-                f"First, please confirm whether you currently accept the Ayushman Bharat card. Please say yes or no."
-            )
+            if is_pmjay:
+                opening = (
+                    f"Hello, I am calling from AyushSync PM-JAY emergency desk. "
+                    f"We have an emergency patient near {loc_name} with {spoken_issue}, "
+                    f"and we need a {session.hospital.specialist_role} and {bed_label}. "
+                    f"First, please confirm whether you currently accept the Ayushman Bharat card. Please say yes or no."
+                )
+            else:
+                opening = (
+                    f"Hello, I am calling from AyushSync emergency coordination desk. "
+                    f"We have a direct emergency admission patient near {loc_name} with {spoken_issue}. "
+                    f"Please confirm if your emergency ward is open, the {session.hospital.specialist_role} is on duty, "
+                    f"and {bed_label} is available. Please say yes or no."
+                )
             no_reply = "Sorry, I did not hear a response. Checking the next hospital now. Thank you."
         else:
             tts_lang = "hi-IN"
-            opening = (
-                f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. "
-                f"Hamare paas {loc_name} ke paas ek emergency patient hain, "
-                f"unhe {spoken_issue} ki dikkat hai aur {bed_label} chahiye. "
-                f"Sabse pehle batayein, kya aapke hospital mein abhi Ayushman Bharat card accept ho raha hai? Haan ya na bolein."
-            )
+            if is_pmjay:
+                opening = (
+                    f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. "
+                    f"Hamare paas {loc_name} ke paas ek emergency patient hain, "
+                    f"unhe {spoken_issue} ki dikkat hai aur {bed_label} chahiye. "
+                    f"Sabse pehle batayein, kya aapke hospital mein abhi Ayushman Bharat card accept ho raha hai? Haan ya na bolein."
+                )
+            else:
+                opening = (
+                    f"Namaste, main AyushSync emergency desk se bol raha hoon. "
+                    f"Hamare paas {loc_name} ke paas ek direct emergency admission patient hain jinhe {spoken_issue} ki dikkat hai. "
+                    f"Kripya batayein kya emergency ward khula hai, {session.hospital.specialist_role} duty par hain, "
+                    f"aur {bed_label} abhi available hai? Haan ya na bolein."
+                )
             no_reply = "Maaf kijiye, koi jawab nahi mila. Main dusre hospital se check karta hoon. Namaste."
         if not session.dialogue_transcript:
             session.dialogue_transcript.append({"speaker": "AyushSync", "text": opening})
@@ -703,6 +723,62 @@ class Agent3OutboundDesk:
             }
 
     @staticmethod
+    def build_10km_selection_prompt(
+        location_label: str,
+        ayushman_hospitals: list[RankedHospital],
+        non_ayushman_closer: list[RankedHospital],
+        required_bed_type: str = "icu_ventilator",
+        response_language: str = "hinglish",
+        non_ayushman_under_10km: Optional[list[RankedHospital]] = None,
+    ) -> str:
+        """Inform caller of all PM-JAY hospitals <=10 km and closer Non-PM-JAY options with distances."""
+        bed_label = {
+            "icu_ventilator": "ICU ventilator bed",
+            "hdu_oxygen": "HDU oxygen bed",
+            "casualty_triage": "emergency casualty bed",
+        }.get(required_bed_type, "emergency bed")
+        non_pm_list = non_ayushman_closer if non_ayushman_closer else (non_ayushman_under_10km or [])
+
+        if response_language == "en":
+            pm_items = (
+                "; ".join(f"{h.hospital_name} ({h.distance_km} km)" for h in ayushman_hospitals)
+                if ayushman_hospitals
+                else "none within 10 km"
+            )
+            if non_pm_list:
+                non_items = "; ".join(f"{h.hospital_name} ({h.distance_km} km)" for h in non_pm_list)
+                non_clause = (
+                    f" Closer hospitals within 10 km that do NOT accept the Ayushman Bharat card are: {non_items}."
+                )
+            else:
+                non_clause = ""
+            top_name = ayushman_hospitals[0].hospital_name if ayushman_hospitals else (non_pm_list[0].hospital_name if non_pm_list else "the nearest hospital")
+            return (
+                f"Within 10 km of {location_label}, Ayushman Bharat (PM-JAY) hospitals open now: {pm_items}.{non_clause} "
+                f"Please choose which hospital you want — with Ayushman or without Ayushman. "
+                f"Should I call the hospital desk now at {top_name} (or name/select your preferred hospital) to confirm the on-duty doctor and reserve 1 {bed_label}?"
+            )
+
+        pm_items_hi = (
+            "; ".join(f"{h.hospital_name} ({h.distance_km} km)" for h in ayushman_hospitals)
+            if ayushman_hospitals
+            else "10 km mein koi PM-JAY hospital nahi mila"
+        )
+        if non_pm_list:
+            non_items_hi = "; ".join(f"{h.hospital_name} ({h.distance_km} km)" for h in non_pm_list)
+            non_clause_hi = (
+                f" Isse kam doori par yeh hospitals hain jo Ayushman Bharat card accept NAHI karte: {non_items_hi}."
+            )
+        else:
+            non_clause_hi = ""
+        top_name = ayushman_hospitals[0].hospital_name if ayushman_hospitals else (non_pm_list[0].hospital_name if non_pm_list else "nazdeeki hospital")
+        return (
+            f"{location_label} ke 10 km ke andar khule Ayushman Bharat (PM-JAY) hospitals hain: {pm_items_hi}.{non_clause_hi} "
+            f"Batayein aap kaun sa hospital select karna chahenge — Ayushman card wala ya bina Ayushman wala nazdeeki hospital? "
+            f"Kya main desk ko call karke {top_name} (ya aapka chuna hua hospital) mein doctor aur {bed_label} confirm karoon?"
+        )
+
+    @staticmethod
     def build_readback_prompt(
         hospital: RankedHospital,
         required_bed_type: str = "icu_ventilator",
@@ -741,6 +817,13 @@ class Agent3OutboundDesk:
             "hdu_oxygen": "1 HDU oxygen bed",
             "casualty_triage": "1 emergency casualty bed",
         }.get(required_bed_type, "1 emergency bed")
+        if not getattr(hospital, "pmjay_empanelled", True):
+            return (
+                f"Namaste, main AyushSync emergency desk se bol raha hoon. "
+                f"Hamare paas {origin_landmark.replace('_', ' ')} se ek direct admission patient hain "
+                f"jinhe {chief_complaint} ki dikkat hai. Kripya batayein kya emergency ward open hai, "
+                f"on-duty {hospital.specialist_role} va {bed_label} abhi available hain?"
+            )
         return (
             f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. "
             f"Hamare paas {origin_landmark.replace('_', ' ')} se ek emergency patient hain "
@@ -855,11 +938,14 @@ class Agent3OutboundDesk:
 
         # Default grounded response when hospital has verified beds & on-duty roster
         short_code = hospital.hospital_id.replace("HOSP_UP_VNS_", "VNS").replace("HOSP", "")
+        is_pmjay = bool(getattr(hospital, "pmjay_empanelled", True))
         return {
             "parsed_outcome": "CONFIRMED_AVAILABLE",
             "rmo_response_text_hindi": (
                 f"{hospital.hospital_name} casualty desk: {hospital.specialist_role} "
                 f"on duty hain aur {required_bed_type} bed reserve kar diya gaya hai."
+                if is_pmjay
+                else f"{hospital.hospital_name} emergency desk (Direct / Non-PM-JAY): {hospital.specialist_role} on duty hain aur {required_bed_type} bed confirm kar diya gaya hai."
             ),
             "confirmation_token": f"{short_code}-EMG-LOCK-804",
         }

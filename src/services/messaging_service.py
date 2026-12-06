@@ -9,9 +9,11 @@ Handles:
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
+from urllib.parse import quote
 
 import httpx
 
@@ -41,7 +43,22 @@ class MessagingService:
         self.whatsapp_token = whatsapp_token or os.getenv("WHATSAPP_TOKEN", "")
         self.whatsapp_phone_id = whatsapp_phone_id or os.getenv("WHATSAPP_PHONE_ID", "")
         self.sms_webhook_url = sms_webhook_url or os.getenv("SMS_GATEWAY_URL", "")
+        self.twilio_account_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+        self.twilio_auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+        self.twilio_whatsapp_from = os.getenv("TWILIO_WHATSAPP_FROM", "").strip()
+        if (
+            not self.twilio_whatsapp_from
+            and os.getenv("TWILIO_WHATSAPP_ENABLED", "").lower() in {"1", "true", "yes"}
+        ):
+            self.twilio_whatsapp_from = "whatsapp:+14155238886"
         self.sent_ledger: list[DispatchRecord] = []
+
+    @staticmethod
+    def _normalize_e164_digits(phone: str) -> str:
+        digits = re.sub(r"\D", "", phone or "")
+        if len(digits) == 10:
+            return f"91{digits}"
+        return digits
 
     async def send_preauth_handover(
         self,
@@ -51,9 +68,13 @@ class MessagingService:
         beneficiary: Optional[dict[str, Any]] = None,
         language: str = "hi",
         eta_minutes: Optional[int] = None,
+        distance_km: Optional[float] = None,
+        specialist_role: Optional[str] = None,
+        required_bed_type: Optional[str] = None,
+        pmjay_empanelled: Optional[bool] = None,
         caller_coordinates: Optional[dict[str, float]] = None,
     ) -> DispatchRecord:
-        """Dispatch SMS + WhatsApp handover bundle with emergency gate coordinates."""
+        """Dispatch SMS + WhatsApp handover bundle with hospital location, phone & booking details."""
         gate = hospital.get("emergency_gate", {})
         if (
             caller_coordinates is not None
@@ -75,22 +96,37 @@ class MessagingService:
             )
         rmo_phone = hospital.get("contact", {}).get("rmo_emergency_mobile", "")
         casualty_phone = hospital.get("contact", {}).get("casualty_desk_phone", "")
-        hosp_name = hospital.get("hospital_name", "PM-JAY Hospital")
+        hosp_name = hospital.get("hospital_name", "Emergency Hospital")
+        hosp_addr = hospital.get("address", "Varanasi, Uttar Pradesh")
+        is_pmjay = (
+            bool(pmjay_empanelled)
+            if pmjay_empanelled is not None
+            else bool(hospital.get("pmjay_empanelled", True))
+        )
+        dist_str = f" | Distance: {distance_km} km" if distance_km is not None else ""
         eta_text = f" | ETA: {eta_minutes} min" if eta_minutes is not None else ""
+        doc_text = specialist_role or "On-Duty Emergency Specialist"
+        bed_label = (required_bed_type or "emergency_bed").replace("_", " ").upper()
 
-        if language.startswith("en") and gate.get("sms_whatsapp_template_en"):
+        if language.startswith("en"):
+            scheme_label = "Ayushman Bharat PM-JAY (Cashless)" if is_pmjay else "Non-Ayushman (Direct Emergency Admission)"
             body = (
-                f"[{preauth_token}] {gate['sms_whatsapp_template_en']} "
-                f"Casualty: {casualty_phone} | RMO: {rmo_phone}{eta_text}"
+                f"AyushSync Bed Confirmation [{preauth_token}]\n"
+                f"Hospital: {hosp_name} ({scheme_label})\n"
+                f"Doctor & Bed: {doc_text} | {bed_label} Reserved\n"
+                f"Address: {hosp_addr}{dist_str}{eta_text}\n"
+                f"Hospital Desk Phone: {casualty_phone} | RMO: {rmo_phone}\n"
+                f"Google Maps Location: {nav_url}"
             )
         else:
-            hi_base = gate.get(
-                "sms_whatsapp_template_hi",
-                f"आयुष्मान भारत इमरजेंसी भर्ती कन्फर्म: {hosp_name}। रास्ता देखें: {nav_url}",
-            )
+            scheme_label = "Ayushman Bharat PM-JAY (Cashless)" if is_pmjay else "Non-Ayushman (Direct Emergency Admission)"
             body = (
-                f"टोकन [{preauth_token}] {hi_base} "
-                f"| इमरजेंसी डेस्क: {casualty_phone} | RMO: {rmo_phone}{eta_text}"
+                f"AyushSync Hospital Confirmation [{preauth_token}]\n"
+                f"Hospital: {hosp_name} ({scheme_label})\n"
+                f"Doctor & Bed: {doc_text} | {bed_label} Reserved\n"
+                f"Pata: {hosp_addr}{dist_str}{eta_text}\n"
+                f"Hospital Phone: {casualty_phone} | RMO: {rmo_phone}\n"
+                f"Location / Rasta: {nav_url}"
             )
 
         abha_masked = (
@@ -100,10 +136,19 @@ class MessagingService:
         )
 
         status = "queued_simulated"
-        if self.whatsapp_token and self.whatsapp_phone_id:
+        if self.twilio_account_sid and self.twilio_auth_token and self.twilio_whatsapp_from:
+            status = await self._post_twilio_whatsapp(recipient_phone, body)
+        elif self.whatsapp_token and self.whatsapp_phone_id:
             status = await self._post_whatsapp_api(recipient_phone, body)
         elif self.sms_webhook_url:
             status = await self._post_sms_webhook(recipient_phone, body)
+
+        wa_digits = self._normalize_e164_digits(recipient_phone)
+        whatsapp_share_url = (
+            f"https://wa.me/{wa_digits}?text={quote(body)}"
+            if wa_digits
+            else f"https://wa.me/?text={quote(body)}"
+        )
 
         record = DispatchRecord(
             message_id=f"MSG-{int(time.time() * 1000)}",
@@ -116,7 +161,13 @@ class MessagingService:
                 "preauth_token": preauth_token,
                 "hospital_id": hospital.get("hospital_id"),
                 "hospital_name": hosp_name,
+                "hospital_address": hosp_addr,
+                "hospital_phone": casualty_phone,
+                "rmo_phone": rmo_phone,
+                "pmjay_empanelled": is_pmjay,
                 "navigation_url": nav_url,
+                "whatsapp_share_url": whatsapp_share_url,
+                "whatsapp_message_text": body,
                 "abha_masked": abha_masked,
                 "message_preview": body,
             },
@@ -157,6 +208,28 @@ class MessagingService:
         )
         self.sent_ledger.append(record)
         return record
+
+    async def _post_twilio_whatsapp(self, to_phone: str, text_body: str) -> str:
+        digits = self._normalize_e164_digits(to_phone)
+        if not digits:
+            return "invalid_recipient"
+        to_wa = f"whatsapp:+{digits}"
+        from_wa = (
+            self.twilio_whatsapp_from
+            if self.twilio_whatsapp_from.startswith("whatsapp:")
+            else f"whatsapp:{self.twilio_whatsapp_from}"
+        )
+        url = f"https://api.twilio.com/2010-04-01/Accounts/{self.twilio_account_sid}/Messages.json"
+        try:
+            async with httpx.AsyncClient(timeout=6.0) as client:
+                resp = await client.post(
+                    url,
+                    auth=(self.twilio_account_sid, self.twilio_auth_token),
+                    data={"From": from_wa, "To": to_wa, "Body": text_body},
+                )
+                return "delivered" if resp.status_code < 300 else f"twilio_http_{resp.status_code}"
+        except Exception:
+            return "fallback_queued"
 
     async def _post_whatsapp_api(self, to_phone: str, text_body: str) -> str:
         url = f"https://graph.facebook.com/v19.0/{self.whatsapp_phone_id}/messages"

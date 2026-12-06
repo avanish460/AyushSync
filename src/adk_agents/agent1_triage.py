@@ -63,12 +63,25 @@ HIGH_SEVERITY_HINTS = (
 )
 
 LANDMARK_PATTERNS: list[tuple[str, str]] = [
-    (r"cantt|junction|station|orderly\s*bazar|कैंट|जंक्शन", "Varanasi_Cantt_Station"),
-    (r"godowlia|dashashwamedh|kabir\s*chaura|गोदौलिया|दशाश्वमेध", "Godowlia_Chowk"),
-    (r"lanka|bhu|sundarpur|durgakund|लंका|बीएचयू|सुंदरपुर", "Lanka_BHU"),
-    (r"sarnath|pandeypur|paharia|सारनाथ|पांडेयपुर", "Sarnath_Chowk"),
+    (r"cantt|junction|station|कैंट|जंक्शन", "Varanasi_Cantt_Station"),
+    (r"orderly\s*bazar", "Orderly_Bazar"),
+    (r"godowlia|dashashwamedh|गोदौलिया|दशाश्वमेध", "Godowlia_Chowk"),
+    (r"kabir\s*chaura", "Chowk_Kashi"),
+    (r"lanka|bhu|लंका|बीएचयू", "Lanka_BHU"),
+    (r"sundarpur|सुंदरपुर", "Sundarpur"),
+    (r"sarnath|paharia|सारनाथ", "Sarnath_Chowk"),
+    (r"pandeypur|पांडेयपुर", "Pandeypur_Chowk"),
     (r"babatpur|airport|बाबतपुर|एयरपोर्ट", "Babatpur_Airport"),
     (r"ramnagar|रामनगर", "Ramnagar_Chowk"),
+    (r"sigra|सिगरा", "Sigra_Crossing"),
+    (r"mahmoorganj|महमूरगंज", "Mahmoorganj"),
+    (r"nadesar|नदेसर", "Nadesar"),
+    (r"assi|अस्सी", "Assi_Ghat"),
+    (r"lahurabir|लहुराबीर", "Lahurabir"),
+    (r"shivpur|शिवपुर", "Shivpur"),
+    (r"manduw?adih|मंडुवाडीह", "Manduadih"),
+    (r"bhelupur|भेलूपुर", "Bhelupur"),
+    (r"\bchowk\b|चौक", "Chowk_Kashi"),
 ]
 
 NEAREST_HINTS = (
@@ -224,7 +237,7 @@ class Agent1Triage:
             extracted_abha_number=self.extract_abha_number(transcript),
             origin_landmark=self.extract_origin_landmark(transcript, default_origin),
             is_barge_in_override=is_barge_in_override,
-            has_explicit_landmark_override=is_barge_in_override and explicit_landmark_in_text,
+            has_explicit_landmark_override=explicit_landmark_in_text and (is_barge_in_override or not default_origin),
             distress_terms=distress_terms,
             ambiguity_fallback=ambiguity_fallback,
             needs_clarification=needs_clarification,

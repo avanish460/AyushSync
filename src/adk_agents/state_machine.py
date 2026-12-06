@@ -19,7 +19,7 @@ from typing import Annotated, Any, Optional, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from src.adk_agents.agent1_triage import Agent1Triage, TriageAssessment
-from src.adk_agents.agent2_roster_matcher import Agent2RosterMatcher, RankedHospital
+from src.adk_agents.agent2_roster_matcher import Agent2RosterMatcher, RadiusDiscoveryResult, RankedHospital
 from src.adk_agents.agent3_outbound_desk import Agent3OutboundDesk, DeskVerificationResult
 from src.adk_agents.agent4_preauth_handover import Agent4PreAuthHandover, PreAuthHandoverResult
 from src.adk_agents.emergency_bridge import Emergency108Bridge, EmergencyEscalationResult
@@ -39,6 +39,9 @@ class TriagePipelineState(TypedDict, total=False):
     current_shift: Optional[str]
     caller_coordinates: Optional[dict[str, float]]
     user_confirmed_outbound: bool
+    location_required: bool
+    selected_hospital_id: Optional[str]
+    selected_hospital_doc: Optional[dict[str, Any]]
     simulated_desk_outcomes: Optional[dict[str, str]]
     response_language: str
 
@@ -47,6 +50,7 @@ class TriagePipelineState(TypedDict, total=False):
     state_trace: Annotated[list[str], operator.add]
     triage_assessment: dict[str, Any]
     ranked_hospitals: list[dict[str, Any]]
+    hospital_options_under_10km: dict[str, Any]
     readback_prompt_hindi: str
     desk_verification: dict[str, Any]
     preauth_handover: dict[str, Any]
@@ -57,6 +61,7 @@ class TriagePipelineState(TypedDict, total=False):
     # Internal object references for fast handoff between nodes
     _assessment_obj: TriageAssessment
     _ranked_objs: list[RankedHospital]
+    _radius_obj: RadiusDiscoveryResult
     _desk_obj: DeskVerificationResult
 
 
@@ -89,6 +94,7 @@ class AyushSyncOrchestrator:
 
         builder.add_node("triage_evaluation", self._node_triage_evaluation)
         builder.add_node("clarify_symptoms", self._node_clarify_symptoms)
+        builder.add_node("require_location", self._node_require_location)
         builder.add_node("emergency_108_bridge", self._node_emergency_108_bridge)
         builder.add_node("roster_capacity_query", self._node_roster_capacity_query)
         builder.add_node("spoken_confirmation", self._node_spoken_confirmation)
@@ -102,11 +108,13 @@ class AyushSyncOrchestrator:
             self._route_after_triage,
             {
                 "clarify_symptoms": "clarify_symptoms",
+                "require_location": "require_location",
                 "emergency_108_bridge": "emergency_108_bridge",
                 "roster_capacity_query": "roster_capacity_query",
             },
         )
         builder.add_edge("clarify_symptoms", END)
+        builder.add_edge("require_location", END)
         builder.add_edge("emergency_108_bridge", END)
         builder.add_edge("roster_capacity_query", "spoken_confirmation")
         builder.add_conditional_edges(
@@ -163,9 +171,36 @@ class AyushSyncOrchestrator:
         assessment = state["_assessment_obj"]
         if assessment.needs_clarification:
             return "clarify_symptoms"
+        has_gps = (
+            state.get("caller_coordinates") is not None
+            and "latitude" in (state.get("caller_coordinates") or {})
+            and "longitude" in (state.get("caller_coordinates") or {})
+        )
+        if state.get("location_required") and not has_gps and not assessment.origin_landmark:
+            return "require_location"
         if assessment.escalate_108_immediately:
             return "emergency_108_bridge"
         return "roster_capacity_query"
+
+    async def _node_require_location(self, state: TriagePipelineState) -> dict[str, Any]:
+        assessment = state["_assessment_obj"]
+        lang = state.get("response_language", "hinglish")
+        issue_desc = assessment.specialty_name or "Emergency Triage"
+        prompt = (
+            f"I understand the patient's issue ({issue_desc}). Your current location is required to find all Ayushman Bharat and nearby non-Ayushman hospitals within 10 km. "
+            "Please select your Varanasi area, say your locality/landmark, or tap Use Live GPS."
+            if lang == "en"
+            else f"Mujhe patient ki samasya ({issue_desc}) samajh aa gayi hai. 10 km ke andar sabhi Ayushman Bharat aur nazdeeki hospitals check karne ke liye aapki location zaroori hai. "
+            "Kripya apna Varanasi area select karein, bolein (jaise Cantt, Lanka BHU, Godowlia, Sigra), ya Use Live GPS dabayein."
+        )
+        return {
+            "current_state": "REQUIRE_LOCATION",
+            "state_trace": ["REQUIRE_LOCATION"],
+            "ranked_hospitals": [],
+            "hospital_options_under_10km": {},
+            "response_language": lang,
+            "final_voice_response_hindi": prompt,
+        }
 
     async def _node_clarify_symptoms(self, state: TriagePipelineState) -> dict[str, Any]:
         lang = state.get("response_language", "hinglish")
@@ -207,12 +242,38 @@ class AyushSyncOrchestrator:
             "final_voice_response_hindi": esc.caller_announcement_hindi,
         }
 
+    @staticmethod
+    def _serialize_hospital_option(h: RankedHospital, closer_than_ayushman: bool = False) -> dict[str, Any]:
+        return {
+            "rank": h.rank,
+            "hospital_id": h.hospital_id,
+            "hospital_name": h.hospital_name,
+            "matched_specialty_code": h.matched_specialty_code,
+            "specialist_role": h.specialist_role,
+            "shift_window": h.shift_window,
+            "casualty_beds_free": h.casualty_beds_free,
+            "icu_beds_free": h.icu_beds_free,
+            "distance_km": h.distance_km,
+            "eta_minutes": h.eta_minutes,
+            "rank_score": h.rank_score,
+            "casualty_desk_phone": h.casualty_desk_phone,
+            "address": h.address,
+            "is_open_24x7": h.is_open_24x7,
+            "pmjay_empanelled": h.pmjay_empanelled,
+            "closer_than_ayushman": closer_than_ayushman,
+            "doctor_status": h.doctor_status,
+            "shift_window_display": h.shift_window_display,
+            "verification_source": h.verification_source,
+            "google_maps_url": (h.hospital_doc or {}).get("emergency_gate", {}).get("google_maps_navigation_url", ""),
+        }
+
     async def _node_roster_capacity_query(self, state: TriagePipelineState) -> dict[str, Any]:
         assessment = state["_assessment_obj"]
         lowered_tx = assessment.transcript.lower()
         excluded: set[str] = set()
         if "bhu bahut door" in lowered_tx or "bhu door" in lowered_tx:
             excluded.add("HOSP9G13786")
+        eff_coords = None if assessment.has_explicit_landmark_override else state.get("caller_coordinates")
         ranked = await self.agent2.find_top_hospitals(
             specialty_code=assessment.specialty_code,
             origin_landmark=assessment.origin_landmark,
@@ -221,49 +282,68 @@ class AyushSyncOrchestrator:
             top_k=3,
             prefer_nearest=assessment.is_barge_in_override,
             exclude_hospital_ids=excluded,
-            caller_coordinates=(
-                None if assessment.has_explicit_landmark_override else state.get("caller_coordinates")
-            ),
+            caller_coordinates=eff_coords,
         )
+        radius_res = await self.agent2.find_hospitals_within_radius(
+            specialty_code=assessment.specialty_code,
+            origin_landmark=assessment.origin_landmark,
+            requires_icu=assessment.requires_icu,
+            current_shift=state.get("current_shift"),
+            max_radius_km=10.0,
+            exclude_hospital_ids=excluded,
+            caller_coordinates=eff_coords,
+        )
+        closer_ids = {h.hospital_id for h in radius_res.non_ayushman_closer}
+        options_10km = {
+            "radius_km": radius_res.radius_km,
+            "location_label": radius_res.location_label,
+            "nearest_ayushman_km": radius_res.nearest_ayushman_km,
+            "ayushman_hospitals": [
+                self._serialize_hospital_option(h, closer_than_ayushman=False)
+                for h in radius_res.ayushman_under_10km
+            ],
+            "non_ayushman_closer_hospitals": [
+                self._serialize_hospital_option(h, closer_than_ayushman=True)
+                for h in radius_res.non_ayushman_closer
+            ],
+            "non_ayushman_hospitals": [
+                self._serialize_hospital_option(h, closer_than_ayushman=(h.hospital_id in closer_ids))
+                for h in radius_res.non_ayushman_under_10km
+            ],
+        }
         return {
             "current_state": "ROSTER_CAPACITY_QUERY",
             "state_trace": ["ROSTER_CAPACITY_QUERY"],
             "_ranked_objs": ranked,
-            "ranked_hospitals": [
-                {
-                    "rank": h.rank,
-                    "hospital_id": h.hospital_id,
-                    "hospital_name": h.hospital_name,
-                    "matched_specialty_code": h.matched_specialty_code,
-                    "specialist_role": h.specialist_role,
-                    "shift_window": h.shift_window,
-                    "casualty_beds_free": h.casualty_beds_free,
-                    "icu_beds_free": h.icu_beds_free,
-                    "distance_km": h.distance_km,
-                    "eta_minutes": h.eta_minutes,
-                    "rank_score": h.rank_score,
-                    "casualty_desk_phone": h.casualty_desk_phone,
-                    "is_open_24x7": h.is_open_24x7,
-                    "pmjay_empanelled": h.pmjay_empanelled,
-                    "doctor_status": h.doctor_status,
-                    "shift_window_display": h.shift_window_display,
-                    "verification_source": h.verification_source,
-                }
-                for h in ranked
-            ],
+            "_radius_obj": radius_res,
+            "hospital_options_under_10km": options_10km,
+            "ranked_hospitals": [self._serialize_hospital_option(h) for h in ranked],
         }
 
     async def _node_spoken_confirmation(self, state: TriagePipelineState) -> dict[str, Any]:
         ranked = state.get("_ranked_objs", [])
+        radius_res = state.get("_radius_obj")
         assessment = state["_assessment_obj"]
         lang = state.get("response_language", "hinglish")
-        if not ranked:
+        has_options = bool(
+            radius_res and (radius_res.ayushman_under_10km or radius_res.non_ayushman_under_10km)
+        )
+        if not ranked and not has_options:
             prompt = (
                 "Sorry, no nearby hospital currently shows available ICU bed capacity. "
                 "I am immediately connecting you to National 108 and the District CMO control room."
                 if lang == "en"
                 else "Kshama karein, abhi kisi bhi nazdeeki hospital mein ICU bed available nahi dikh raha. "
                 "Main turant 108 aur District CMO control room ko connect kar raha hoon."
+            )
+        elif radius_res and (radius_res.ayushman_under_10km or radius_res.non_ayushman_under_10km):
+            prompt = self.agent3.build_10km_selection_prompt(
+                location_label=radius_res.location_label,
+                ayushman_hospitals=radius_res.ayushman_under_10km,
+                non_ayushman_closer=radius_res.non_ayushman_closer,
+                required_bed_type=assessment.required_bed_type,
+                response_language=lang,
+                non_ayushman_under_10km=radius_res.non_ayushman_under_10km,
             )
         else:
             prompt = self.agent3.build_readback_prompt(
@@ -280,16 +360,35 @@ class AyushSyncOrchestrator:
 
     @staticmethod
     def _route_after_confirmation(state: TriagePipelineState) -> str:
-        if state.get("user_confirmed_outbound", False) and state.get("_ranked_objs"):
+        radius_res = state.get("_radius_obj")
+        has_any = bool(
+            state.get("_ranked_objs")
+            or state.get("selected_hospital_id")
+            or (radius_res and (radius_res.ayushman_under_10km or radius_res.non_ayushman_under_10km))
+        )
+        if state.get("user_confirmed_outbound", False) and has_any:
             return "outbound_verification"
         return "await_user_consent"
 
     async def _node_outbound_verification(self, state: TriagePipelineState) -> dict[str, Any]:
         assessment = state["_assessment_obj"]
-        ranked = state.get("_ranked_objs", [])
+        ranked = list(state.get("_ranked_objs", []))
+        radius_res = state.get("_radius_obj")
         lang = state.get("response_language", "hinglish")
+        sel_id = state.get("selected_hospital_id")
+        target_list = ranked
+
+        if sel_id and radius_res is not None:
+            chosen = radius_res.all_candidates_by_id.get(sel_id)
+            if chosen is not None:
+                if chosen.pmjay_empanelled:
+                    target_list = [chosen] + [h for h in ranked if h.hospital_id != sel_id]
+                else:
+                    # Caller deliberately chose a non-Ayushman nearby hospital -> verify & book it directly
+                    target_list = [chosen]
+
         desk_res = await self.agent3.verify_with_failover(
-            ranked_hospitals=ranked,
+            ranked_hospitals=target_list,
             chief_complaint=assessment.condition_summary or assessment.specialty_name,
             required_bed_type=assessment.required_bed_type,
             origin_landmark=assessment.origin_landmark,
@@ -344,6 +443,10 @@ class AyushSyncOrchestrator:
                 "desk_confirmation_token": handover.desk_confirmation_token,
                 "hospital_id": handover.hospital_id,
                 "hospital_name": handover.hospital_name,
+                "pmjay_empanelled": handover.pmjay_empanelled,
+                "hospital_phone": handover.hospital_phone,
+                "rmo_phone": handover.rmo_phone,
+                "hospital_address": handover.hospital_address,
                 "bed_reserved": handover.bed_reserved,
                 "remaining_beds_of_type": handover.remaining_beds_of_type,
                 "abha_masked": handover.abha_masked,
@@ -351,6 +454,9 @@ class AyushSyncOrchestrator:
                 "dno_override_required": handover.dno_override_required,
                 "google_maps_url": handover.google_maps_url,
                 "dispatch_status": handover.dispatch_record.status,
+                "whatsapp_recipient_masked": handover.whatsapp_recipient_masked,
+                "whatsapp_share_url": handover.whatsapp_share_url,
+                "whatsapp_message_text": handover.whatsapp_message_text,
             },
             "response_language": lang,
             "final_voice_response_hindi": handover.closing_voice_hindi,
@@ -397,6 +503,9 @@ class AyushSyncOrchestrator:
         simulated_desk_outcomes: Optional[dict[str, str]] = None,
         caller_coordinates: Optional[dict[str, float]] = None,
         preferred_language: Optional[str] = None,
+        location_required: bool = False,
+        selected_hospital_id: Optional[str] = None,
+        selected_hospital_doc: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
         """Execute the 4-Agent LangGraph state machine and return a JSON-safe summary."""
         lang = detect_user_language(transcript, preferred_language=preferred_language)
@@ -410,6 +519,9 @@ class AyushSyncOrchestrator:
             "current_shift": current_shift,
             "caller_coordinates": caller_coordinates,
             "user_confirmed_outbound": user_confirmed_outbound,
+            "location_required": location_required or (origin_landmark == ""),
+            "selected_hospital_id": selected_hospital_id,
+            "selected_hospital_doc": selected_hospital_doc,
             "simulated_desk_outcomes": simulated_desk_outcomes,
             "response_language": lang,
             "state_trace": [],

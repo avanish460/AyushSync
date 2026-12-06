@@ -418,6 +418,9 @@ class ConversationalBrain:
         simulated_desk_outcomes: Optional[dict[str, str]] = None,
         caller_coordinates: Optional[dict[str, float]] = None,
         preferred_language: Optional[str] = None,
+        location_required: bool = False,
+        selected_hospital_id: Optional[str] = None,
+        selected_hospital_doc: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
         """Intelligently decide how to respond to the caller's turn in English or Hinglish."""
         cleaned = (user_text or "").strip()
@@ -439,6 +442,9 @@ class ConversationalBrain:
                 simulated_desk_outcomes=simulated_desk_outcomes,
                 caller_coordinates=caller_coordinates,
                 preferred_language=lang,
+                location_required=location_required,
+                selected_hospital_id=selected_hospital_id,
+                selected_hospital_doc=selected_hospital_doc,
             )
 
         # 1. Greeting check with non-repeating conversational memory
@@ -448,17 +454,17 @@ class ConversationalBrain:
             )
             if lang == "en":
                 reply = (
-                    "Hello! I am AyushSync, your Varanasi PM-JAY emergency and healthcare assistant. "
-                    "I can find the nearest open Ayushman hospital & on-duty doctor, verify availability by phone, and reserve a bed, "
-                    "or answer PM-JAY questions. How can I help you today?"
+                    "Hello! I am AyushSync, your Varanasi Ayushman Bharat (PM-JAY) emergency and healthcare assistant. "
+                    "I can help you find the nearest open 24x7 PM-JAY hospital and on-duty doctor, verify availability by phone to reserve an emergency bed, "
+                    "escalate urgent trauma to 108 ambulance, or answer healthcare and PM-JAY questions. How can I help you today?"
                     if prior_greetings == 0
                     else "Please go ahead! Is someone experiencing a medical emergency, or would you like to check a Varanasi Ayushman hospital, doctor, or PM-JAY rule?"
                 )
             else:
                 reply = (
-                    "Namaste! Main AyushSync hoon — aapka Varanasi PM-JAY emergency aur healthcare sahayak. "
-                    "Aap emergency mein nearest Ayushman hospital & doctor dhundh sakte hain, ya PM-JAY rules, "
-                    "hospitals, aur medical sawaal pooch sakte hain. Batayein main kaise madad karoon?"
+                    "Namaste! Main AyushSync hoon — aapka Varanasi Ayushman Bharat (PM-JAY) emergency aur healthcare sahayak. "
+                    "Main aapke liye nearest open 24x7 PM-JAY hospital aur on-duty doctor dhundh sakta hoon, hospital desk par call karke bed reserve kar sakta hoon, "
+                    "gambhir sthiti mein 108 ambulance madad dila sakta hoon, aur PM-JAY ya medical sawaalon ka jawab de sakta hoon. Batayein aaj main aapki kaise madad karoon?"
                     if prior_greetings == 0
                     else "Ji batayein! Kya kisi ko abhi medical emergency hai, ya aap Varanasi ke kisi "
                     "Ayushman hospital, doctor, ya PM-JAY card ke baare mein jaankari chahte hain?"
@@ -467,7 +473,17 @@ class ConversationalBrain:
                 "CONVERSATIONAL_GREETING",
                 cleaned,
                 history,
-                {"role": "greeting", "city": "Varanasi", "scheme": "Ayushman Bharat PM-JAY"},
+                {
+                    "role": "greeting",
+                    "city": "Varanasi",
+                    "scheme": "Ayushman Bharat PM-JAY",
+                    "capabilities": [
+                        "Find nearest open 24x7 Varanasi PM-JAY hospital and on-duty specialist",
+                        "Call the hospital casualty desk to verify availability and reserve a PM-JAY bed",
+                        "Escalate life-threatening trauma to National 108 ambulance",
+                        "Answer PM-JAY rules, hospital, doctor, and general healthcare questions",
+                    ],
+                },
                 reply,
                 lang,
             )
@@ -585,6 +601,9 @@ class ConversationalBrain:
                     simulated_desk_outcomes=simulated_desk_outcomes,
                     caller_coordinates=caller_coordinates,
                     preferred_language=lang,
+                    location_required=location_required,
+                    selected_hospital_id=selected_hospital_id,
+                    selected_hospital_doc=selected_hospital_doc,
                 )
 
         # 4. Grounded Database QA (before internet search!)
@@ -626,6 +645,9 @@ class ConversationalBrain:
                 simulated_desk_outcomes=simulated_desk_outcomes,
                 caller_coordinates=caller_coordinates,
                 preferred_language=lang,
+                location_required=location_required,
+                selected_hospital_id=selected_hospital_id,
+                selected_hospital_doc=selected_hospital_doc,
             )
 
         # 6. Check DB first even if phrasing wasn't a standard trigger, then Live Internet Search

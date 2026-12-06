@@ -14,6 +14,7 @@ from typing import Any, Deque, Optional
 
 from fastapi import WebSocket, WebSocketDisconnect
 
+from src.adk_agents.agent1_triage import Agent1Triage
 from src.audio_edge.noise_filter import AudioNoiseFilter
 from src.audio_edge.vad_bargein import VADBargeInDetector
 from src.live_orchestrator.gemini_live_client import GeminiLiveClient
@@ -66,6 +67,7 @@ class VoiceSession:
     last_barge_in_cutoff_ms: Optional[float] = None
     caller_coordinates: Optional[dict[str, float]] = None
     pending_triage: Optional[dict[str, Any]] = None
+    pending_location_triage: Optional[dict[str, Any]] = None
     conversation_history: list[dict[str, str]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -93,6 +95,43 @@ _CANCEL_PHRASES = (
     "no", "nope", "nahi", "mat karo", "cancel", "abort", "stop", "don't", "dont",
     "नहीं", "मत करो", "कैंसिल", "बंद करो", "रद्द",
 )
+
+
+def match_selected_hospital(
+    utterance: str,
+    hospital_options: list[dict[str, Any]],
+) -> Optional[str]:
+    """Match a spoken/typed hospital selection (Ayushman or Non-Ayushman) from pending options."""
+    cleaned = re.sub(r"[।,.!?]+", " ", (utterance or "").lower())
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if not cleaned or not hospital_options:
+        return None
+    if any(
+        neg in cleaned
+        for neg in ("bahut door", "door hai", "mat ", "nahi", "cancel", "dusra", "doosra", "change location", "other hospital")
+    ):
+        return None
+
+    # Explicit preference for non-Ayushman / closer hospital vs Ayushman card hospital
+    non_pm_cues = ("non ayushman", "non-ayushman", "without ayushman", "bina ayushman", "no ayushman")
+    if any(cue in cleaned for cue in non_pm_cues):
+        for h in hospital_options:
+            if h.get("pmjay_empanelled") is False:
+                return h["hospital_id"]
+
+    stop_words = {"hospital", "hospitals", "centre", "center", "clinic", "care", "varanasi", "pvt", "ltd", "emergency", "medical"}
+    for h in hospital_options:
+        name_norm = re.sub(r"[^a-z0-9\s]", " ", str(h.get("hospital_name", "")).lower())
+        sig_tokens = [w for w in name_norm.split() if len(w) >= 3 and w not in stop_words]
+        if any(re.search(rf"\b{re.escape(tok)}\b", cleaned) for tok in sig_tokens):
+            return h["hospital_id"]
+
+    num_m = re.search(r"\b(?:option|hospital|number)\s*([1-9])\b", cleaned)
+    if num_m:
+        idx = int(num_m.group(1)) - 1
+        if 0 <= idx < len(hospital_options):
+            return hospital_options[idx]["hospital_id"]
+    return None
 
 
 def classify_confirmation_utterance(text: str) -> Optional[str]:
@@ -289,42 +328,66 @@ class SessionManager:
             confirmed_flag = bool(data.get("user_confirmed_outbound", False))
             pending = session.pending_triage
             req_lang = data.get("preferred_language")
+            selected_hospital_id = data.get("selected_hospital_id")
+            location_required = bool(data.get("location_required", False))
+            caller_phone_val = data.get("caller_phone", session.caller_phone)
+            if caller_phone_val:
+                session.caller_phone = caller_phone_val
+
+            if session.pending_location_triage is not None:
+                saved_loc = session.pending_location_triage
+                extracted_lm = Agent1Triage.extract_origin_landmark(utterance_text, "")
+                if data.get("origin_landmark") or extracted_lm or session.caller_coordinates:
+                    session.pending_location_triage = None
+                    if extracted_lm and not data.get("origin_landmark"):
+                        data["origin_landmark"] = extracted_lm
+                    utterance_text = f"{saved_loc['transcript']} ({utterance_text})"
+                    req_lang = req_lang or saved_loc.get("preferred_language")
 
             if pending and not confirmed_flag:
-                intent = classify_confirmation_utterance(utterance_text)
-                if intent == "confirm":
+                matched_hid = selected_hospital_id or match_selected_hospital(
+                    utterance_text, pending.get("hospital_options", [])
+                )
+                if matched_hid:
+                    selected_hospital_id = matched_hid
                     confirmed_flag = True
                     utterance_text = pending["transcript"]
                     req_lang = req_lang or pending.get("preferred_language")
-                elif intent == "cancel":
-                    session.pending_triage = None
-                    cancel_lang = detect_user_language(utterance_text, req_lang)
-                    cancel_msg = (
-                        "Understood, I have cancelled the hospital call. You can share new symptoms or pick another hospital."
-                        if cancel_lang == "en"
-                        else "Theek hai, maine hospital desk call cancel kar diya hai. "
-                        "Aap naye lakshan ya dusra hospital bata sakte hain."
-                    )
-                    cancel_res = {
-                        "session_id": session.session_id,
-                        "current_state": "CONFIRMATION_CANCELLED",
-                        "state_trace": ["SPOKEN_CONFIRMATION", "CONFIRMATION_CANCELLED"],
-                        "response_language": cancel_lang,
-                        "final_voice_response_hindi": cancel_msg,
-                        "ranked_hospitals": [],
-                    }
-                    self.latest_results[session.session_id] = cancel_res
-                    try:
-                        await websocket.send_json(
-                            {
-                                "type": "triage_response",
-                                "latency": None,
-                                "result": cancel_res,
-                            }
+                else:
+                    intent = classify_confirmation_utterance(utterance_text)
+                    if intent == "confirm":
+                        confirmed_flag = True
+                        utterance_text = pending["transcript"]
+                        req_lang = req_lang or pending.get("preferred_language")
+                    elif intent == "cancel":
+                        session.pending_triage = None
+                        cancel_lang = detect_user_language(utterance_text, req_lang)
+                        cancel_msg = (
+                            "Understood, I have cancelled the hospital call. You can share new symptoms or pick another hospital."
+                            if cancel_lang == "en"
+                            else "Theek hai, maine hospital desk call cancel kar diya hai. "
+                            "Aap naye lakshan ya dusra hospital bata sakte hain."
                         )
-                    except Exception:
-                        pass
-                    return
+                        cancel_res = {
+                            "session_id": session.session_id,
+                            "current_state": "CONFIRMATION_CANCELLED",
+                            "state_trace": ["SPOKEN_CONFIRMATION", "CONFIRMATION_CANCELLED"],
+                            "response_language": cancel_lang,
+                            "final_voice_response_hindi": cancel_msg,
+                            "ranked_hospitals": [],
+                        }
+                        self.latest_results[session.session_id] = cancel_res
+                        try:
+                            await websocket.send_json(
+                                {
+                                    "type": "triage_response",
+                                    "latency": None,
+                                    "result": cancel_res,
+                                }
+                            )
+                        except Exception:
+                            pass
+                        return
 
             effective_origin = (
                 pending["origin_landmark"]
@@ -406,7 +469,7 @@ class SessionManager:
                         user_text=utterance_text,
                         history=session.conversation_history,
                         origin_landmark=effective_origin,
-                        caller_phone=data.get("caller_phone", session.caller_phone),
+                        caller_phone=caller_phone_val,
                         user_confirmed_outbound=confirmed_flag,
                         abha_or_beneficiary_id=effective_abha,
                         prior_specialty_code=effective_prior,
@@ -414,13 +477,15 @@ class SessionManager:
                         simulated_desk_outcomes=data.get("simulated_desk_outcomes"),
                         caller_coordinates=effective_coords,
                         preferred_language=effective_lang,
+                        location_required=location_required,
+                        selected_hospital_id=selected_hospital_id,
                     )
                 else:
                     result = await self.orchestrator_callback(
                         session_id=session.session_id,
                         transcript=utterance_text,
                         origin_landmark=effective_origin,
-                        caller_phone=data.get("caller_phone", session.caller_phone),
+                        caller_phone=caller_phone_val,
                         user_confirmed_outbound=confirmed_flag,
                         abha_or_beneficiary_id=effective_abha,
                         prior_specialty_code=effective_prior,
@@ -428,6 +493,8 @@ class SessionManager:
                         simulated_desk_outcomes=data.get("simulated_desk_outcomes"),
                         caller_coordinates=effective_coords,
                         preferred_language=effective_lang,
+                        location_required=location_required,
+                        selected_hospital_id=selected_hospital_id,
                     )
             finally:
                 self.in_flight_calls.discard(session.session_id)
@@ -444,11 +511,32 @@ class SessionManager:
             if len(session.conversation_history) > 20:
                 session.conversation_history = session.conversation_history[-20:]
 
+            if result.get("current_state") == "REQUIRE_LOCATION":
+                session.pending_location_triage = {
+                    "transcript": utterance_text,
+                    "abha_or_beneficiary_id": effective_abha,
+                    "current_shift": effective_shift,
+                    "prior_specialty_code": (result.get("triage_assessment") or {}).get("specialty_code") or effective_prior,
+                    "preferred_language": result.get("response_language") or effective_lang,
+                }
+            else:
+                session.pending_location_triage = None
+
             if (
                 result.get("current_state") == "SPOKEN_CONFIRMATION"
-                and result.get("ranked_hospitals")
+                and (
+                    result.get("ranked_hospitals")
+                    or (result.get("hospital_options_under_10km") or {}).get("ayushman_hospitals")
+                    or (result.get("hospital_options_under_10km") or {}).get("non_ayushman_hospitals")
+                )
             ):
                 top_code = (result.get("triage_assessment") or {}).get("specialty_code")
+                opts_10km = result.get("hospital_options_under_10km") or {}
+                merged_options = list(opts_10km.get("ayushman_hospitals") or []) + list(
+                    opts_10km.get("non_ayushman_hospitals") or []
+                )
+                if not merged_options:
+                    merged_options = list(result.get("ranked_hospitals") or [])
                 session.pending_triage = {
                     "transcript": utterance_text,
                     "origin_landmark": result.get("origin_landmark", effective_origin),
@@ -457,6 +545,7 @@ class SessionManager:
                     "prior_specialty_code": top_code or effective_prior,
                     "caller_coordinates": effective_coords,
                     "preferred_language": result.get("response_language") or effective_lang,
+                    "hospital_options": merged_options,
                 }
             else:
                 session.pending_triage = None
