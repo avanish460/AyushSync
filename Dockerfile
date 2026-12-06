@@ -27,4 +27,4 @@ RUN python scripts/seed_firestore.py --dry-run
 
 EXPOSE 8080
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--ws", "websockets"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --ws websockets --ws-ping-interval 30 --ws-ping-timeout 90"]

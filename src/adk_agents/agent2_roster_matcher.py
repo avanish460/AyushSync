@@ -7,6 +7,7 @@ and available critical care beds.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -14,6 +15,34 @@ from typing import Any, Optional
 from src.services.firestore_service import FirestoreService
 
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
+ROAD_TORTUOSITY_FACTOR = 1.32
+PEAK_SPEED_KMPH = 27.6
+NIGHT_SPEED_KMPH = 42.0
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Compute great-circle distance in kilometers between two WGS84 points."""
+    earth_radius_km = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2.0 * earth_radius_km * math.asin(math.sqrt(a))
+
+
+def compute_live_route_metrics(
+    caller_lat: float,
+    caller_lon: float,
+    hosp_lat: float,
+    hosp_lon: float,
+    is_night: bool,
+) -> tuple[float, int]:
+    """Estimate Varanasi road distance (km) and travel time (min) from live GPS."""
+    straight_km = haversine_km(caller_lat, caller_lon, hosp_lat, hosp_lon)
+    road_km = round(straight_km * ROAD_TORTUOSITY_FACTOR, 2)
+    speed_kmph = NIGHT_SPEED_KMPH if is_night else PEAK_SPEED_KMPH
+    eta_min = max(2, round((road_km / speed_kmph) * 60))
+    return road_km, eta_min
 
 # Clinical specialty fallback chain for HBP 2.2 sub-specialties routed to tertiary teams
 CLINICAL_FALLBACK_SPECIALTY_MAP: dict[str, list[str]] = {
@@ -53,6 +82,11 @@ class RankedHospital:
     sip_endpoint: str
     address: str
     hospital_doc: dict[str, Any]
+    is_open_24x7: bool = True
+    pmjay_empanelled: bool = True
+    doctor_status: str = "on_duty"
+    shift_window_display: str = ""
+    verification_source: str = ""
 
 
 class Agent2RosterMatcher:
@@ -96,16 +130,26 @@ class Agent2RosterMatcher:
         top_k: int = 3,
         prefer_nearest: bool = False,
         exclude_hospital_ids: Optional[set[str]] = None,
+        caller_coordinates: Optional[dict[str, float]] = None,
     ) -> list[RankedHospital]:
         """Query hospitals, active shift rosters, beds, and routing vectors to rank top-3."""
         shift = current_shift or self.get_current_ist_shift()
         is_night = shift == "night_20_08"
         excluded = exclude_hospital_ids or set()
+        use_live_gps = (
+            caller_coordinates is not None
+            and "latitude" in caller_coordinates
+            and "longitude" in caller_coordinates
+        )
 
         candidate_codes = [specialty_code] + CLINICAL_FALLBACK_SPECIALTY_MAP.get(
             specialty_code, ["ER", "SG"]
         )
-        routes_by_hosp = await self.firestore.get_routes_for_origin(origin_landmark)
+        routes_by_hosp = (
+            {}
+            if use_live_gps
+            else await self.firestore.get_routes_for_origin(origin_landmark)
+        )
 
         candidates_map: dict[str, RankedHospital] = {}
 
@@ -114,6 +158,9 @@ class Agent2RosterMatcher:
             for hosp in hospitals:
                 hid = hosp["hospital_id"]
                 if hid in candidates_map or hid in excluded:
+                    continue
+                # Verify hospital is open for emergency care during the active shift
+                if is_night and not hosp.get("emergency_24x7", True):
                     continue
 
                 roster_slots = await self.firestore.query_duty_roster(
@@ -137,23 +184,37 @@ class Agent2RosterMatcher:
                 if requires_icu and icu_free <= 0:
                     continue
 
-                route = routes_by_hosp.get(hid, {})
-                distance_km = float(route.get("road_distance_km", 10.0))
-                eta_min = int(
-                    route.get("night_travel_time_min" if is_night else "peak_travel_time_min", 20)
-                )
+                geo = hosp.get("geo_point", {})
+                if use_live_gps and "latitude" in geo and "longitude" in geo:
+                    distance_km, eta_min = compute_live_route_metrics(
+                        float(caller_coordinates["latitude"]),
+                        float(caller_coordinates["longitude"]),
+                        float(geo["latitude"]),
+                        float(geo["longitude"]),
+                        is_night=is_night,
+                    )
+                else:
+                    route = routes_by_hosp.get(hid, {})
+                    distance_km = float(route.get("road_distance_km", 10.0))
+                    eta_min = int(
+                        route.get("night_travel_time_min" if is_night else "peak_travel_time_min", 20)
+                    )
                 tier_rating = float(hosp.get("tier_rating", 4.0))
 
                 # Small exact-specialty bonus so direct HBP match beats fallback specialty
                 exact_bonus = 8.0 if (code == specialty_code and not prefer_nearest) else 0.0
                 rank_score = (
                     self.compute_rank_score(
-                        eta_min, icu_free, tier_rating, prefer_nearest=prefer_nearest
+                        eta_min,
+                        icu_free,
+                        tier_rating,
+                        prefer_nearest=(prefer_nearest or use_live_gps),
                     )
                     + exact_bonus
                 )
 
                 contact = hosp.get("contact", {})
+                slot0 = roster_slots[0]
                 candidates_map[hid] = RankedHospital(
                     rank=0,
                     hospital_id=hid,
@@ -161,7 +222,7 @@ class Agent2RosterMatcher:
                     facility_type=hosp.get("facility_type", "private_empanelled"),
                     tier_rating=tier_rating,
                     matched_specialty_code=code,
-                    specialist_role=roster_slots[0]["specialist_role"],
+                    specialist_role=slot0["specialist_role"],
                     shift_window=shift,
                     casualty_beds_free=casualty_free,
                     icu_beds_free=icu_free,
@@ -174,6 +235,11 @@ class Agent2RosterMatcher:
                     sip_endpoint=contact.get("sip_endpoint", ""),
                     address=hosp.get("address", ""),
                     hospital_doc=hosp,
+                    is_open_24x7=bool(hosp.get("emergency_24x7", True)),
+                    pmjay_empanelled=True,
+                    doctor_status=str(slot0.get("availability_status", "on_duty")),
+                    shift_window_display=str(slot0.get("shift_window_display", shift)),
+                    verification_source=str(slot0.get("verification_source", "pmjay_roster_sync")),
                 )
 
             if len(candidates_map) >= top_k and code == specialty_code:

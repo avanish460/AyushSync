@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#0f52ba" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>AyushSync Live Voice — Emergency Triage &amp; PM-JAY Bed Booking</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Adaptive light / dark palette */
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+
+      --brand: #0f52ba;
+      --brand-hover: #0a3d8f;
+      --brand-soft: #eff6ff;
+      --teal: #0d9488;
+
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --target-size: 36px;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --border: #334155;
+        --border-soft: #1e293b;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+
+        --brand: #3b82f6;
+        --brand-hover: #2563eb;
+        --brand-soft: #172554;
+        --teal: #14b8a6;
+
+        --ok: #4ade80;
+        --ok-bg: #052e16;
+        --ok-border: #166534;
+
+        --warn: #fbbf24;
+        --warn-bg: #451a03;
+        --warn-border: #b45309;
+
+        --danger: #f87171;
+        --danger-bg: #450a0a;
+        --danger-border: #b91c1c;
+
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    p, li {
+      text-wrap: pretty;
+    }
+
+    :where(a, code) {
+      overflow-wrap: anywhere;
+    }
+
+    img, video {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], summary) {
+      min-block-size: var(--target-size);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Compact single-row header (<12% viewport height) */
+    .topbar {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border-soft);
+      padding-block-start: max(12px, env(safe-area-inset-top, 0px));
+      padding-block-end: 12px;
+      padding-inline-start: max(20px, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(20px, env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--teal));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1rem, 0.92rem + 0.5vw, 1.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.danger { background: var(--danger); }
+
+    /* Main workspace */
+    .page-shell {
+      max-inline-size: 1240px;
+      margin-inline: auto;
+      padding: 20px;
+    }
+
+    /* Guided 3-step journey bar */
+    .stepper {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step-short { display: none; }
+
+    /* Mobile view switcher & sticky thumb bar (hidden on desktop/tablet) */
+    .mobile-tabs {
+      display: none;
+    }
+    .mobile-bottom-dock {
+      display: none;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .step-num {
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .step-item.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .step-item.active .step-num {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .step-item.done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--text);
+    }
+    .step-item.done .step-num {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    /* Two-column layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .workspace > section {
+      min-inline-size: 0;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      container: panel / inline-size;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-inline-size: 0;
+    }
+
+    #hospitalsSection {
+      container: hospitals / inline-size;
+    }
+
+    @container panel (inline-size < 420px) {
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container hospitals (inline-size > 540px) {
+      .hospital-stats {
+        gap: 12px 16px;
+      }
+    }
+
+    .card + .card {
+      margin-block-start: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Interactive Voice Hero Button */
+    .voice-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid var(--border);
+      margin-block-end: 16px;
+    }
+
+    .voice-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      text-align: start;
+      flex: 1;
+      min-block-size: 44px;
+    }
+
+    .mic-orb {
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .voice-box.listening .mic-orb {
+      background: var(--danger);
+      box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.22);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .voice-box.listening .mic-orb {
+        animation: pulse-ring 1.5s infinite;
+      }
+      @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.45); }
+        70% { box-shadow: 0 0 0 12px rgba(185, 28, 28, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+      }
+    }
+
+    .voice-label strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+    .voice-label span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick example scenario cards */
+    .presets-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-block-end: 8px;
+      display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-block-end: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 12px;
+      min-block-size: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-align: start;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--brand);
+    }
+
+    .preset-btn.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .preset-btn strong {
+      font-size: 0.84rem;
+      line-height: 1.25;
+    }
+
+    .preset-btn span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* Accessible form controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-block-end: 14px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      inline-size: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      min-block-size: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-block-size: 88px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-block-start: 2px;
+    }
+
+    :is(textarea, input, select):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    :is(textarea, input, select):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      inline-size: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--border-soft); }
+
+    .btn-sm {
+      min-block-size: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Collapsible details (progressive disclosure) */
+    details.panel-disclosure {
+      margin-block-start: 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      padding: 10px 14px;
+    }
+
+    details.panel-disclosure summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      min-block-size: 32px;
+    }
+
+    details.panel-disclosure summary::before {
+      content: "";
+      inline-size: 0;
+      block-size: 0;
+      border-block: 5px solid transparent;
+      border-inline-start: 7px solid currentColor;
+      transition: transform 0.2s ease;
+    }
+
+    details.panel-disclosure[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    details.panel-disclosure::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.panel-disclosure:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.panel-disclosure::details-content {
+        transition: block-size 0.24s ease, content-visibility 0.24s ease;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .disclosure-body {
+      padding-block-start: 12px;
+    }
+
+    /* Right-side Output States */
+    .welcome-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      text-align: start;
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .welcome-list {
+      margin: 12px 0 0;
+      padding-inline-start: 20px;
+      color: var(--text-muted);
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .agent-speech {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-block-end: 16px;
+    }
+
+    .agent-speech-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-block-end: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--border);
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+
+    .speech-quote {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* Summary chips row */
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-end: 16px;
+    }
+
+    .summary-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      font-size: 0.84rem;
+    }
+    .summary-chip span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .summary-chip strong {
+      font-size: 0.92rem;
+    }
+
+    /* Callout cards (Step 2 Confirmation / Step 3 Pass / 108) */
+    .action-callout {
+      padding: 18px;
+      border-radius: 12px;
+      border: 2px solid var(--warn-border);
+      background: var(--warn-bg);
+      margin-block-end: 16px;
+    }
+
+    .action-callout.pass {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .action-callout.emergency {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .action-callout h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+
+    .action-callout p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+    }
+
+    .token-box {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--ok-border);
+      margin-block-end: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: safe center;
+    }
+
+    .btn-row > * {
+      min-inline-size: 0;
+    }
+
+    .call-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--brand);
+      text-decoration: none;
+    }
+    .call-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Dedicated Mobile Phone Layout (<= 767px) */
+    @media (max-width: 767px) {
+      .topbar {
+        padding-inline-start: max(14px, env(safe-area-inset-left, 0px));
+        padding-inline-end: max(14px, env(safe-area-inset-right, 0px));
+        padding-block-end: 10px;
+      }
+      .brand p {
+        font-size: 0.76rem;
+      }
+      .api-docs-link {
+        display: none;
+      }
+      .page-shell {
+        padding: 12px 12px calc(6rem + env(safe-area-inset-bottom, 0px));
+      }
+      .stepper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-block-end: 12px;
+      }
+      .step-item {
+        padding: 7px 8px;
+        gap: 6px;
+        font-size: 0.76rem;
+        justify-content: center;
+      }
+      .step-full { display: none; }
+      .step-short { display: inline; }
+      .step-num {
+        inline-size: 22px;
+        block-size: 22px;
+        font-size: 0.72rem;
+      }
+
+      /* Mobile segmented tab bar */
+      .mobile-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-block-end: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .mobile-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-block-size: 44px;
+        padding: 8px 10px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .mobile-tab-btn[aria-selected="true"] {
+        background: var(--brand);
+        color: #ffffff;
+      }
+      .mobile-tab-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 20px;
+        block-size: 20px;
+        padding-inline: 5px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .mobile-tab-btn[aria-selected="true"] .mobile-tab-badge {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+      }
+
+      /* Mobile active pane switching */
+      .workspace.mobile-show-results #inputPane {
+        display: none;
+      }
+      .workspace.mobile-show-input #resultsPane {
+        display: none;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      /* Horizontal swipeable quick scenario carousel on phones */
+      .preset-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        gap: 8px;
+        padding-block-end: 4px;
+      }
+      .preset-btn {
+        flex: 0 0 74%;
+        scroll-snap-align: start;
+      }
+
+      /* Sticky Bottom Mobile Voice Action Bar */
+      .mobile-bottom-dock {
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface);
+        border-block-start: 1px solid var(--border);
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
+        padding-block-start: 10px;
+        padding-block-end: max(10px, env(safe-area-inset-bottom, 0px));
+        padding-inline-start: max(12px, env(safe-area-inset-left, 0px));
+        padding-inline-end: max(12px, env(safe-area-inset-right, 0px));
+      }
+      .mobile-bottom-dock .btn {
+        min-block-size: 46px;
+        padding-inline: 12px;
+        font-size: 0.86rem;
+      }
+      .mobile-dock-mic {
+        flex: 1 1 auto;
+      }
+      .mobile-dock-mic.listening {
+        background: var(--danger);
+        color: #ffffff;
+      }
+    }
+
+    /* Hospital cards */
+    .hospital-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hospital-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+    }
+
+    .hospital-card.top {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .hospital-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-block-end: 6px;
+    }
+
+    .hospital-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .hospital-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .attempts-list {
+      margin: 8px 0 0;
+      padding-inline-start: 18px;
+      font-size: 0.84rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-block-end: 10px;
+    }
+
+    .log-box {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      max-block-size: 180px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">AS</div>
+      <div>
+        <h1>AyushSync Live Voice</h1>
+        <p>Varanasi PM-JAY Emergency Triage &amp; Bed Booking</p>
+      </div>
+    </div>
+    <div class="header-actions" aria-live="polite">
+      <span class="status-pill"><span id="healthDot" class="dot"></span><span id="healthText">Connecting…</span></span>
+      <a href="/docs" class="btn btn-ghost btn-sm api-docs-link" target="_blank" rel="noopener">API Docs ↗</a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <nav aria-label="Triage progress">
+      <ol class="stepper">
+        <li id="step1Item" class="step-item active" aria-current="step">
+          <span class="step-num">1</span>
+          <span class="step-full">Describe Emergency</span>
+          <span class="step-short">Speak</span>
+        </li>
+        <li id="step2Item" class="step-item">
+          <span class="step-num">2</span>
+          <span class="step-full">Confirm Hospital</span>
+          <span class="step-short">Confirm</span>
+        </li>
+        <li id="step3Item" class="step-item">
+          <span class="step-num">3</span>
+          <span class="step-full">Bed Pass or 108 Dispatch</span>
+          <span class="step-short">Booked</span>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Dedicated Mobile Phone Tab Switcher -->
+    <div id="mobileTabs" class="mobile-tabs" role="tablist" aria-label="Mobile view">
+      <button type="button" id="mobileTabInput" class="mobile-tab-btn" role="tab" aria-selected="true" aria-controls="inputPane">
+        🎙 Ask / Triage
+      </button>
+      <button type="button" id="mobileTabResults" class="mobile-tab-btn" role="tab" aria-selected="false" aria-controls="resultsPane">
+        🏥 Hospitals &amp; Pass <span id="mobileResultsBadge" class="mobile-tab-badge hidden">0</span>
+      </button>
+    </div>
+
+    <div id="workspaceShell" class="workspace mobile-show-input">
+      <!-- Left: Caller Controls -->
+      <section id="inputPane" class="card" aria-labelledby="inputHeading">
+        <h2 id="inputHeading" class="section-title">1. Tell Us What Happened</h2>
+
+        <!-- Voice control -->
+        <div id="voiceBox" class="voice-box">
+          <button type="button" id="micBtn" class="voice-trigger">
+            <span class="mic-orb" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+              </svg>
+            </span>
+            <span class="voice-label">
+              <strong id="micTitle">Tap to Speak (English / Hinglish / Hindi)</strong>
+              <span id="micSubtitle">Live 16 kHz voice stream + speech recognition</span>
+            </span>
+          </button>
+          <button type="button" id="bargeInBtn" class="btn btn-danger btn-sm hidden">Interrupt</button>
+        </div>
+        <div class="field" style="margin-block-end: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <label for="voiceLanguage" style="margin: 0;">Speech &amp; Reply Language</label>
+            <select id="voiceLanguage" style="width: auto; min-width: 195px; padding: 6px 10px; font-size: 0.85rem;">
+              <option value="auto">Auto (English &amp; Hinglish)</option>
+              <option value="en">English (en-IN)</option>
+              <option value="hinglish">Hindi / Hinglish (hi-IN)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 1-Click Examples -->
+        <span class="presets-label">Or try a 1-click example:</span>
+        <div id="presetGrid" class="preset-grid"></div>
+
+        <!-- Triage Form -->
+        <form id="triageForm" novalidate>
+          <div class="field">
+            <label for="transcript">Emergency Symptoms or Healthcare Question</label>
+            <span id="transcriptHint" class="hint">Describe an emergency, ask about Varanasi PM-JAY hospitals, or ask a healthcare question.</span>
+            <textarea
+              id="transcript"
+              name="transcript"
+              required
+              aria-describedby="transcriptHint"
+              data-error="transcriptError"
+              placeholder="e.g., Mere papa ko sine mein dard hai — or — Does BHU hospital have ICU beds?"
+            ></textarea>
+            <div id="transcriptError" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please describe the emergency or tap an example above.
+            </div>
+          </div>
+
+          <div class="field">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <label for="originLandmark">Your Varanasi Area</label>
+              <button type="button" id="gpsBtn" class="btn btn-ghost btn-sm" aria-pressed="false">📍 Use Live GPS</button>
+            </div>
+            <span id="gpsStatus" class="hint">Select a zone or tap Use Live GPS for exact distance.</span>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <select id="originLandmark" name="origin_landmark" aria-label="Your Varanasi Area">
+                <option value="Varanasi_Cantt_Station">Varanasi Cantt Station</option>
+                <option value="Godowlia_Chowk">Godowlia Chowk</option>
+                <option value="Lanka_BHU">Lanka / BHU</option>
+                <option value="Sarnath_Chowk">Sarnath Chowk</option>
+                <option value="Babatpur_Airport">Babatpur Airport</option>
+                <option value="Ramnagar_Chowk">Ramnagar Chowk</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="abhaId" class="visually-hidden">ABHA Card (Optional)</label>
+              <input id="abhaId" name="abha_or_beneficiary_id" type="text" inputmode="numeric" value="99000010012001" placeholder="ABHA Card (optional)" aria-label="ABHA Card (Optional)" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="runBtn">Find Hospital &amp; Triage →</button>
+
+          <!-- Secondary / Demo Settings collapsed by default -->
+          <details class="panel-disclosure">
+            <summary>Demo &amp; Failover Simulation Options</summary>
+            <div class="disclosure-body">
+              <div class="field">
+                <label for="failoverMode">Hospital Desk Behavior</label>
+                <select id="failoverMode">
+                  <option value="normal">Normal (Top hospital confirms)</option>
+                  <option value="timeout_failover">Hospital #1 busy (25s timeout) → Failover #2</option>
+                  <option value="all_reject">All 3 hospitals full → District CMO + 108</option>
+                </select>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label for="shiftWindow">Doctor Shift</label>
+                  <select id="shiftWindow" name="current_shift">
+                    <option value="night_20_08">Night (20:00–08:00 IST)</option>
+                    <option value="day_08_20">Day (08:00–20:00 IST)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="transportMode">Channel</label>
+                  <select id="transportMode">
+                    <option value="ws">Live WebSocket</option>
+                    <option value="http">REST API</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-block-end: 0;">
+                <label for="sessionId">Session ID</label>
+                <input id="sessionId" type="text" value="live_web_01" />
+              </div>
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- Right: Clear Interactive Output -->
+      <section id="resultsPane" aria-labelledby="resultsHeading">
+        <h2 id="resultsHeading" class="visually-hidden">Triage Results and Hospital Recommendations</h2>
+
+        <!-- Initial Welcome State -->
+        <div id="welcomeCard" class="welcome-card">
+          <h2>How AyushSync Works in 3 Steps</h2>
+          <p class="hint" style="font-size: 0.92rem; margin: 0;">Pick a quick example on the left, type symptoms, or tap the microphone to test the full Varanasi emergency flow.</p>
+          <ol class="welcome-list">
+            <li><strong>Instant Triage:</strong> Detects clinical specialty (e.g., Cardiology, Trauma, Pediatrics) or immediately triggers <strong>National 108</strong> for life-threatening trauma.</li>
+            <li><strong>Safety Read-Back:</strong> Shows the top 3 active PM-JAY hospitals with on-duty specialists &amp; free ICU beds, and asks for your confirmation before calling.</li>
+            <li><strong>Bed Lock &amp; Pass:</strong> Verifies the hospital desk (with automatic failover if busy) and issues a <strong>PM-JAY pre-auth token + Google Maps route</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Active Results Panel (hidden until first run) -->
+        <div id="resultsPanel" class="hidden">
+          <div class="card">
+            <!-- Voice Agent Response -->
+            <div id="agentSpeech" class="agent-speech hidden" aria-live="polite">
+              <div class="agent-speech-head">
+                <span id="stateBadge" class="badge">TRIAGE</span>
+                <div class="btn-row">
+                  <button type="button" id="replayVoiceBtn" class="btn btn-ghost btn-sm">🔊 Replay Voice</button>
+                  <button type="button" id="stopVoiceBtn" class="btn btn-danger btn-sm">✋ Barge-In Stop</button>
+                </div>
+              </div>
+              <p id="voiceText" class="speech-quote"></p>
+            </div>
+
+            <!-- Key Triage Facts (scannable chips, shown only during clinical triage) -->
+            <div id="summaryStrip" class="summary-strip">
+              <div class="summary-chip">
+                <span>Specialty</span>
+                <strong id="mSpecialty">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>Urgency &amp; Bed</span>
+                <strong id="mSeverity">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>AI Confidence</span>
+                <strong id="mConfidence">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>108 Bridge</span>
+                <strong id="m108">—</strong>
+              </div>
+            </div>
+
+            <!-- Step 2 Action: Verbal Safety Confirmation -->
+            <div id="confirmCallout" class="action-callout hidden">
+              <h3>Step 2: Say &ldquo;Haan / Yes, Call Karo&rdquo; or Click Below</h3>
+              <p id="confirmSummary"></p>
+              <p id="voiceConfirmHint" class="hint hidden" style="font-weight: 600; color: var(--brand); margin-block-end: 10px;">🎤 Listening for your voice: say &ldquo;Haan / Yes / Call karo&rdquo; to confirm or &ldquo;Nahi / Cancel&rdquo; to stop.</p>
+              <div class="btn-row">
+                <button type="button" id="confirmOutboundBtn" class="btn btn-ok">✓ Yes, Call Hospital &amp; Book Bed</button>
+                <button type="button" id="resetBtn" class="btn btn-ghost">Start Over</button>
+              </div>
+            </div>
+
+            <!-- Step 3 Outcome: Pre-Auth Pass OR 108 Dispatch -->
+            <div id="outcomeCallout" class="action-callout hidden"></div>
+
+            <!-- Top 3 Ranked Hospitals -->
+            <div id="hospitalsSection">
+              <h3 class="section-title" style="margin-block-start: 6px;">Matched Varanasi PM-JAY Hospitals</h3>
+              <div id="hospitalList" class="hospital-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Developer & Latency Telemetry (collapsed by default) -->
+        <details class="panel-disclosure" style="background: var(--surface); box-shadow: var(--shadow);">
+          <summary>System Telemetry &amp; WebSocket Logs (Latency · Cost · Barge-In)</summary>
+          <div class="disclosure-body">
+            <div class="telemetry-grid">
+              <div class="summary-chip">
+                <span>Firestore</span>
+                <strong id="mFirestore">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>WebSocket</span>
+                <strong id="wsStatusText">Idle</strong>
+              </div>
+              <div class="summary-chip">
+                <span>Turn Latency</span>
+                <strong id="mLatency">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>Barge-In Cutoff</span>
+                <strong id="mBargeIn">—</strong>
+              </div>
+              <div class="summary-chip">
+                <span>Cost / Call</span>
+                <strong id="mCost">—</strong>
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content: space-between; margin-block-end: 6px;">
+              <span class="hint" id="geminiInfo">Checking configuration…</span>
+              <button type="button" id="clearLogBtn" class="btn btn-ghost btn-sm">Clear Log</button>
+            </div>
+            <div id="eventLog" class="log-box" aria-live="off"></div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Thumb Bar for Mobile Phones -->
+  <div class="mobile-bottom-dock" role="region" aria-label="Quick voice controls">
+    <button type="button" id="mobileGpsBtn" class="btn btn-ghost" aria-label="Toggle Live GPS" aria-pressed="false">📍 GPS</button>
+    <button type="button" id="mobileMicBtn" class="btn btn-primary mobile-dock-mic">🎙 Speak</button>
+    <button type="button" id="mobileActionBtn" class="btn btn-ok">Send →</button>
+  </div>
+
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite"></div>
+
+  <script>
+    const PRESETS = [
+      {
+        title: "❤️ Heart / Chest Pain",
+        subtitle: "Cardiology · ICU check",
+        transcript: "Mere papa ko achanak sine mein dard ho raha hai aur bahut ghabrahat ho rahi hai, pasina bhi aa raha hai!",
+        origin: "Varanasi_Cantt_Station",
+        priorCode: null
+      },
+      {
+        title: "🚑 Road Accident (108)",
+        subtitle: "Head trauma · Auto 108",
+        transcript: "Yahan Lanka road pe bike accident hua hai, sir se khoon beh raha hai aur behosh ho gaye hain!",
+        origin: "Lanka_BHU",
+        priorCode: null
+      },
+      {
+        title: "🤰 Pregnancy Emergency",
+        subtitle: "Obstetrics · Bleeding",
+        transcript: "Meri patni ko 8 mahina chal raha hai, achanak pet mein bahut tej dard aur bleeding shuru ho gayi hai.",
+        origin: "Godowlia_Chowk",
+        priorCode: null
+      },
+      {
+        title: "📍 Switch Near Cantt",
+        subtitle: "Barge-in location override",
+        transcript: "Ek second suniye, BHU bahut door padega traffic mein, Cantt ke paas wala hospital bataiye!",
+        origin: "Lanka_BHU",
+        priorCode: "ST"
+      }
+    ];
+
+    const el = (id) => document.getElementById(id);
+    const state = {
+      ws: null,
+      wsReady: false,
+      micActive: false,
+      audioCtx: null,
+      mediaStream: null,
+      processor: null,
+      muteGain: null,
+      recognition: null,
+      bargeInSentForUtterance: false,
+      agentSpeaking: false,
+      priorSpecialtyCode: null,
+      callerCoordinates: null,
+      pendingTriage: null,
+      lastRankedHospitals: [],
+      lastVoiceHindi: "",
+      lastResponseLanguage: "en",
+      callingInProgress: false,
+      callPollTimer: null,
+      wsPingTimer: null,
+      audioUnlocked: false,
+      mobileView: "input"
+    };
+
+    function isMobileViewport() {
+      return window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+    }
+
+    function setMobileView(view) {
+      state.mobileView = view === "results" ? "results" : "input";
+      const shell = el("workspaceShell");
+      if (shell) {
+        shell.classList.toggle("mobile-show-results", state.mobileView === "results");
+        shell.classList.toggle("mobile-show-input", state.mobileView === "input");
+      }
+      el("mobileTabInput")?.setAttribute("aria-selected", String(state.mobileView === "input"));
+      el("mobileTabResults")?.setAttribute("aria-selected", String(state.mobileView === "results"));
+    }
+
+    function updateMobileActionDock() {
+      const actionBtn = el("mobileActionBtn");
+      const micDockBtn = el("mobileMicBtn");
+      const gpsDockBtn = el("mobileGpsBtn");
+      if (micDockBtn) {
+        micDockBtn.classList.toggle("listening", state.micActive);
+        micDockBtn.textContent = state.micActive ? "⏹ Stop Mic" : "🎙 Speak";
+      }
+      if (gpsDockBtn) {
+        const hasGps = Boolean(state.callerCoordinates);
+        gpsDockBtn.setAttribute("aria-pressed", String(hasGps));
+        gpsDockBtn.textContent = hasGps ? "✓ GPS" : "📍 GPS";
+      }
+      if (actionBtn) {
+        if (state.pendingTriage) {
+          actionBtn.className = "btn btn-ok";
+          actionBtn.textContent = "✓ Call & Book";
+        } else {
+          actionBtn.className = "btn btn-ghost";
+          actionBtn.textContent = "Send →";
+        }
+      }
+    }
+
+    function unlockMobileAudio() {
+      if (state.audioUnlocked) return;
+      state.audioUnlocked = true;
+      try {
+        if (!state.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) state.audioCtx = new Ctx({ sampleRate: 16000 });
+        }
+        if (state.audioCtx && state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        if ("speechSynthesis" in window && window.speechSynthesis.getVoices) {
+          window.speechSynthesis.getVoices();
+        }
+      } catch (_) {}
+    }
+
+    const CLINICAL_OR_OVERRIDE_HINTS = [
+      "dard", "pain", "khoon", "bleed", "accident", "behosh", "chot", "bukhar",
+      "saans", "jal ", "jhatke", "seizure", "fracture", "bhu", "cantt", "lanka",
+      "godowlia", "sarnath", "ramnagar", "babatpur", "hospital", "heart", "chest",
+      "breath", "fever", "stomach", "burn", "अस्पताल", "दर्द", "खून", "बेहोश",
+      "एक्सीडेंट", "अटैक", "सांस", "बुखार", "गर्भवती", "हड्डी"
+    ];
+
+    const CONFIRM_PHRASES = [
+      "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed",
+      "proceed", "go ahead", "do it", "book it", "call them", "call karo",
+      "call kar do", "kar do", "karo", "book karo", "book kar do", "haan",
+      "haanji", "hanji", "haan ji", "ha ji", "theek hai", "thik hai", "bhej do",
+      "हाँ", "हां", "जी हाँ", "जी हां", "जी", "ठीक है", "कॉल करो", "कॉल कर दो",
+      "बुक करो", "बुक कर दो", "कर दो", "कंफर्म"
+    ];
+
+    const CANCEL_PHRASES = [
+      "no", "nope", "nahi", "mat karo", "cancel", "abort", "stop", "don't", "dont",
+      "नहीं", "मत करो", "कैंसिल", "बंद करो", "रद्द"
+    ];
+
+    const RESET_PHRASES = [
+      "new triage", "naya case", "start over", "reset", "naya", "नया केस", "फिर से"
+    ];
+
+    function classifyConfirmation(text) {
+      const cleaned = (text || "")
+        .toLowerCase()
+        .replace(/[।,.!?]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleaned) return null;
+      if (CLINICAL_OR_OVERRIDE_HINTS.some((h) => cleaned.includes(h))) return null;
+      const tokens = new Set(cleaned.split(" "));
+      for (const p of CANCEL_PHRASES) {
+        if (p.includes(" ") ? cleaned.includes(p) : tokens.has(p)) return "cancel";
+      }
+      for (const p of CONFIRM_PHRASES) {
+        if (p.includes(" ") ? cleaned.includes(p) : (tokens.has(p) || cleaned === "ha")) return "confirm";
+      }
+      return null;
+    }
+
+    function isResetCommand(text) {
+      const cleaned = (text || "").toLowerCase().trim();
+      return RESET_PHRASES.some((p) => cleaned.includes(p));
+    }
+
+    function isSelfEcho(text) {
+      if (!state.agentSpeaking || !state.lastVoiceHindi) return false;
+      const spoken = (text || "").toLowerCase().trim();
+      if (spoken.length < 4) return false;
+      const agentNorm = state.lastVoiceHindi.toLowerCase();
+      return agentNorm.includes(spoken);
+    }
+
+    function logEvent(label, payload) {
+      const box = el("eventLog");
+      const ts = new Date().toLocaleTimeString();
+      const text = typeof payload === "string" ? payload : JSON.stringify(payload);
+      box.textContent = `[${ts}] ${label}: ${text}\n` + box.textContent;
+    }
+
+    function setDot(dotEl, mode) {
+      dotEl.className = "dot" + (mode ? " " + mode : "");
+    }
+
+    function announce(msg) {
+      el("srAnnouncer").textContent = msg;
+    }
+
+    function speakResponse(text, langHint = null) {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const chosen = langHint || state.lastResponseLanguage || "en";
+      const targetLang = chosen === "en" ? "en-IN" : "hi-IN";
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = targetLang;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const exactVoice = voices.find((v) => (v.lang || "").toLowerCase() === targetLang.toLowerCase())
+        || voices.find((v) => (v.lang || "").toLowerCase().startsWith(chosen === "en" ? "en" : "hi"));
+      if (exactVoice) utter.voice = exactVoice;
+      utter.rate = 1.0;
+      utter.onstart = () => { state.agentSpeaking = true; };
+      utter.onend = () => { state.agentSpeaking = false; };
+      utter.onerror = () => { state.agentSpeaking = false; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateStepper(currentState) {
+      const s1 = el("step1Item");
+      const s2 = el("step2Item");
+      const s3 = el("step3Item");
+      [s1, s2, s3].forEach((node) => {
+        node.classList.remove("active", "done");
+        node.removeAttribute("aria-current");
+      });
+
+      if (!currentState) {
+        s1.classList.add("active");
+        s1.setAttribute("aria-current", "step");
+      } else if (currentState === "SPOKEN_CONFIRMATION") {
+        s1.classList.add("done");
+        s2.classList.add("active");
+        s2.setAttribute("aria-current", "step");
+      } else {
+        s1.classList.add("done");
+        s2.classList.add("done");
+        s3.classList.add("active");
+        s3.setAttribute("aria-current", "step");
+      }
+    }
+
+    async function fetchHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        const isLive = data.firestore_local_mode === false;
+        setDot(el("healthDot"), "ok");
+        el("healthText").textContent = isLive ? "Live · GCP Cloud Run" : "Ready · Local Mode";
+        el("mFirestore").textContent = isLive ? "Live GCP" : "Local Snapshot";
+        const cost = data.unit_cost_baseline_inr?.total_cost_inr;
+        el("mCost").textContent = cost !== undefined ? `INR ${cost}` : "—";
+        el("geminiInfo").textContent = `Model: ${data.gemini_live_model} · Region: ${data.region}`;
+        logEvent("HEALTH", data);
+      } catch (err) {
+        setDot(el("healthDot"), "danger");
+        el("healthText").textContent = "Server Offline";
+        logEvent("HEALTH_ERR", String(err));
+      }
+    }
+
+    function connectWebSocket() {
+      const sid = (el("sessionId").value || "live_web_01").trim();
+      if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const wsUrl = `${proto}//${location.host}/ws/voice-triage/${encodeURIComponent(sid)}`;
+        const ws = new WebSocket(wsUrl);
+        ws.binaryType = "arraybuffer";
+        state.ws = ws;
+        el("wsStatusText").textContent = "Connecting…";
+
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "session_ready") {
+              state.wsReady = true;
+              el("wsStatusText").textContent = `Connected (${msg.jitter_buffer_ms}ms)`;
+              logEvent("WS_READY", msg);
+              if (state.wsPingTimer) clearInterval(state.wsPingTimer);
+              state.wsPingTimer = setInterval(() => {
+                if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+                  state.ws.send(JSON.stringify({ type: "ping" }));
+                }
+              }, 12000);
+              resolve();
+            } else if (msg.type === "call_status" && msg.status === "in_progress") {
+              showCallInProgress(msg.message, msg.response_language);
+              startCallLatestPolling();
+            } else if (msg.type === "heartbeat" || msg.type === "pong") {
+              // keepalive acknowledged
+            } else if (msg.type === "triage_response") {
+              stopCallLatestPolling();
+              state.callingInProgress = false;
+              if (msg.latency && msg.latency.total_first_byte_ms !== undefined) {
+                el("mLatency").textContent = `${msg.latency.total_first_byte_ms} ms`;
+              }
+              renderTriageResult(msg.result);
+              logEvent("WS_TRIAGE", { current_state: msg.result?.current_state, latency: msg.latency });
+            } else if (msg.event === "playback_flushed") {
+              el("mBargeIn").textContent = `${msg.cutoff_ms} ms`;
+              logEvent("BARGE_IN_ACK", msg);
+            } else if (msg.type === "audio_egress" && msg.audio_b64) {
+              playPcm16Base64(msg.audio_b64);
+            } else if (msg.type === "latency_telemetry") {
+              el("mLatency").textContent = `${msg.total_first_byte_ms} ms`;
+            }
+          } catch (e) {
+            logEvent("WS_RAW", String(event.data));
+          }
+        };
+
+        ws.onerror = (err) => {
+          el("wsStatusText").textContent = "Error";
+          reject(err);
+        };
+
+        ws.onclose = () => {
+          state.wsReady = false;
+          if (state.wsPingTimer) { clearInterval(state.wsPingTimer); state.wsPingTimer = null; }
+          el("wsStatusText").textContent = "Disconnected";
+          if (state.callingInProgress) {
+            startCallLatestPolling();
+            setTimeout(() => connectWebSocket().catch(() => {}), 1500);
+          }
+        };
+      });
+    }
+
+    function showCallInProgress(message, langHint) {
+      state.callingInProgress = true;
+      setMobileView("results");
+      el("welcomeCard").classList.add("hidden");
+      el("resultsPanel").classList.remove("hidden");
+      el("confirmCallout").classList.add("hidden");
+      const badge = el("stateBadge");
+      badge.className = "badge warn";
+      badge.textContent = "📞 Calling Hospital Desk…";
+      const txt = message || "Calling the hospital desk now. Please stay on the line for live confirmation.";
+      el("agentSpeech").classList.remove("hidden");
+      el("voiceText").textContent = `"${txt}"`;
+      state.lastVoiceHindi = txt;
+      state.lastResponseLanguage = langHint || state.lastResponseLanguage || "en";
+      speakResponse(txt, state.lastResponseLanguage);
+      logEvent("CALL_IN_PROGRESS", txt);
+    }
+
+    function stopCallLatestPolling() {
+      if (state.callPollTimer) {
+        clearInterval(state.callPollTimer);
+        state.callPollTimer = null;
+      }
+    }
+
+    function startCallLatestPolling() {
+      if (state.callPollTimer) return;
+      const sid = (el("sessionId").value || "live_web_01").trim();
+      state.callPollTimer = setInterval(async () => {
+        try {
+          const r = await fetch(`/api/v1/sessions/${encodeURIComponent(sid)}/latest`);
+          if (!r.ok) return;
+          const data = await r.json();
+          if (!data.in_progress && data.result && state.callingInProgress) {
+            state.callingInProgress = false;
+            stopCallLatestPolling();
+            renderTriageResult(data.result);
+            logEvent("POST_CALL_SYNC", data.result?.current_state || "synced");
+          }
+        } catch (_) {}
+      }, 3000);
+    }
+
+    function playPcm16Base64(b64) {
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const int16 = new Int16Array(bytes.buffer);
+        const float32 = new Float32Array(int16.length);
+        for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768.0;
+
+        if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const buf = state.audioCtx.createBuffer(1, float32.length, 24000);
+        buf.getChannelData(0).set(float32);
+        const src = state.audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(state.audioCtx.destination);
+        src.start();
+      } catch (err) {
+        logEvent("AUDIO_PLAY_ERR", String(err));
+      }
+    }
+
+    function buildSimulatedOutcomes() {
+      const mode = el("failoverMode").value;
+      if (mode === "normal" || !state.lastRankedHospitals.length) return null;
+      const out = {};
+      if (mode === "timeout_failover") {
+        out[state.lastRankedHospitals[0].hospital_id] = "TIMEOUT_NO_ANSWER";
+        if (state.lastRankedHospitals[1]) out[state.lastRankedHospitals[1].hospital_id] = "CONFIRMED_AVAILABLE";
+      } else if (mode === "all_reject") {
+        for (const h of state.lastRankedHospitals) out[h.hospital_id] = "REJECTED_CAPACITY_FULL";
+      }
+      return out;
+    }
+
+    async function runTriage(confirmedOutbound = false) {
+      const txEl = el("transcript");
+      let transcript = txEl.value.trim();
+
+      if (confirmedOutbound && state.pendingTriage) {
+        transcript = state.pendingTriage.transcript;
+        txEl.value = transcript;
+        el("originLandmark").value = state.pendingTriage.origin_landmark;
+        if (state.pendingTriage.current_shift) el("shiftWindow").value = state.pendingTriage.current_shift;
+        state.priorSpecialtyCode = state.pendingTriage.prior_specialty_code;
+        if (state.pendingTriage.caller_coordinates) state.callerCoordinates = state.pendingTriage.caller_coordinates;
+      }
+
+      if (!transcript) {
+        txEl.classList.add("user-invalid-fallback");
+        txEl.setAttribute("aria-invalid", "true");
+        txEl.focus();
+        announce("Please enter emergency symptoms or choose an example.");
+        return;
+      }
+      txEl.classList.remove("user-invalid-fallback");
+      txEl.setAttribute("aria-invalid", "false");
+
+      el("runBtn").disabled = true;
+      const langSel = el("voiceLanguage")?.value || "auto";
+      const payload = {
+        session_id: (el("sessionId").value || "live_web_01").trim(),
+        transcript,
+        origin_landmark: el("originLandmark").value,
+        current_shift: el("shiftWindow").value,
+        abha_or_beneficiary_id: el("abhaId").value.trim() || null,
+        prior_specialty_code: state.priorSpecialtyCode,
+        caller_coordinates: state.callerCoordinates,
+        preferred_language: langSel === "auto" ? null : langSel,
+        user_confirmed_outbound: confirmedOutbound,
+        simulated_desk_outcomes: confirmedOutbound ? buildSimulatedOutcomes() : null
+      };
+
+      const channel = el("transportMode").value;
+      const t0 = performance.now();
+
+      try {
+        if (channel === "ws") {
+          await connectWebSocket();
+          state.ws.send(JSON.stringify({
+            type: "text_utterance",
+            text: payload.transcript,
+            origin_landmark: payload.origin_landmark,
+            current_shift: payload.current_shift,
+            abha_or_beneficiary_id: payload.abha_or_beneficiary_id,
+            prior_specialty_code: payload.prior_specialty_code,
+            caller_coordinates: payload.caller_coordinates,
+            preferred_language: payload.preferred_language,
+            user_confirmed_outbound: payload.user_confirmed_outbound,
+            simulated_desk_outcomes: payload.simulated_desk_outcomes
+          }));
+        } else {
+          const res = await fetch("/api/v1/triage/turn", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          el("mLatency").textContent = `${Math.round(performance.now() - t0)} ms`;
+          renderTriageResult(result);
+        }
+      } catch (err) {
+        logEvent("TRIAGE_ERR", String(err));
+      } finally {
+        el("runBtn").disabled = false;
+      }
+    }
+
+    function renderTriageResult(result) {
+      if (!result) return;
+      el("welcomeCard").classList.add("hidden");
+      el("resultsPanel").classList.remove("hidden");
+      setMobileView("results");
+
+      const curState = result.current_state || "TRIAGE";
+      const nonTriageStates = new Set([
+        "CLARIFY_SYMPTOMS",
+        "CONVERSATIONAL_REPLY",
+        "KNOWLEDGE_ANSWER",
+        "WEB_SEARCH_ANSWER",
+        "OUT_OF_SCOPE",
+        "CONFIRMATION_CANCELLED"
+      ]);
+      updateStepper(nonTriageStates.has(curState) ? null : curState);
+
+      // State badge
+      const badge = el("stateBadge");
+      badge.className = "badge";
+      if (curState === "HANDOVER_PREAUTH") {
+        badge.classList.add("ok");
+        badge.textContent = "✓ Bed Reserved & Pass Issued";
+      } else if (curState === "SPOKEN_CONFIRMATION") {
+        badge.classList.add("warn");
+        badge.textContent = "Awaiting Your Confirmation";
+      } else if (curState === "KNOWLEDGE_ANSWER") {
+        badge.classList.add("ok");
+        badge.textContent = "PM-JAY Database Answer";
+      } else if (curState === "WEB_SEARCH_ANSWER") {
+        badge.textContent = "Live Web Search Answer";
+      } else if (curState === "OUT_OF_SCOPE") {
+        badge.classList.add("warn");
+        badge.textContent = "Out of Healthcare Scope";
+      } else if (curState === "CLARIFY_SYMPTOMS" || curState === "CONVERSATIONAL_REPLY") {
+        badge.textContent = "AyushSync Assistant";
+      } else if (curState === "EMERGENCY_108_BRIDGE" || curState === "DISTRICT_CONTROL_ROOM") {
+        badge.classList.add("danger");
+        badge.textContent = "⚠ Immediate 108 / CMO Escalation";
+      } else {
+        badge.textContent = curState;
+      }
+
+      // Voice banner
+      const voiceText = result.final_voice_response_hindi || result.readback_prompt_hindi || "";
+      state.lastVoiceHindi = voiceText;
+      state.lastResponseLanguage = result.response_language || state.lastResponseLanguage || "en";
+      if (voiceText) {
+        el("agentSpeech").classList.remove("hidden");
+        el("voiceText").textContent = `"${voiceText}"`;
+        speakResponse(voiceText, state.lastResponseLanguage);
+      } else {
+        el("agentSpeech").classList.add("hidden");
+      }
+
+      // Clinical summary chips (hide when answering general/DB/out-of-scope queries)
+      const ta = result.triage_assessment || {};
+      const hasTriage = Boolean(ta.specialty_code);
+      el("summaryStrip").classList.toggle("hidden", !hasTriage);
+      el("mSpecialty").textContent = ta.specialty_name ? `${ta.specialty_name} (${ta.specialty_code})` : "—";
+      el("mSeverity").textContent = ta.severity ? `${ta.severity} · ${(ta.required_bed_type || "").replaceAll("_", " ")}` : "—";
+      el("mConfidence").textContent = ta.confidence !== undefined ? `${Math.round(ta.confidence * 1000) / 10}%` : "—";
+      el("m108").textContent = ta.escalate_108_immediately ? "Triggered (108)" : "Not Needed";
+
+      // Step 2 Confirmation Callout
+      const confirmBox = el("confirmCallout");
+      const hospitals = result.ranked_hospitals || [];
+      state.lastRankedHospitals = hospitals;
+
+      if (curState === "SPOKEN_CONFIRMATION" && hospitals.length > 0) {
+        const top = hospitals[0];
+        state.pendingTriage = {
+          transcript: el("transcript").value.trim(),
+          origin_landmark: result.origin_landmark || el("originLandmark").value,
+          current_shift: el("shiftWindow").value,
+          abha_or_beneficiary_id: el("abhaId").value.trim() || null,
+          prior_specialty_code: ta.specialty_code || state.priorSpecialtyCode,
+          caller_coordinates: state.callerCoordinates
+        };
+        const locLabel = state.callerCoordinates ? "from your live GPS" : "away";
+        el("confirmSummary").textContent =
+          `Best match: ${top.hospital_name} (${top.eta_minutes} min ${locLabel}, ${top.distance_km} km, ${top.specialist_role} on duty, ${top.icu_beds_free} ICU beds free). Confirm by voice or click below to call and lock a bed.`;
+        el("voiceConfirmHint").classList.toggle("hidden", !state.micActive);
+        confirmBox.classList.remove("hidden");
+      } else {
+        state.pendingTriage = null;
+        confirmBox.classList.add("hidden");
+      }
+
+      // Step 3 Outcome Callout (Pre-Auth / 108 / CMO)
+      const outcomeBox = el("outcomeCallout");
+      outcomeBox.replaceChildren();
+      outcomeBox.className = "action-callout hidden";
+
+      if (result.preauth_handover) {
+        const pre = result.preauth_handover;
+        outcomeBox.className = "action-callout pass";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = "Step 3: PM-JAY Emergency Bed Confirmed";
+        const tok = document.createElement("div");
+        tok.className = "token-box";
+        tok.textContent = `Token #${pre.preauth_token}`;
+
+        const p = document.createElement("p");
+        p.textContent = `${pre.hospital_name} · Bed Reserved (${pre.remaining_beds_of_type} remaining) · ABHA: ${pre.abha_masked} · Desk Lock: ${pre.desk_confirmation_token}`;
+
+        const actions = document.createElement("div");
+        actions.className = "btn-row";
+        if (pre.google_maps_url) {
+          const mapBtn = document.createElement("a");
+          mapBtn.href = pre.google_maps_url;
+          mapBtn.target = "_blank";
+          mapBtn.rel = "noopener";
+          mapBtn.className = "btn btn-ok";
+          mapBtn.textContent = "Open Google Maps Route ↗";
+          actions.appendChild(mapBtn);
+        }
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-ghost";
+        resetBtn.textContent = "New Triage";
+        resetBtn.addEventListener("click", resetConsole);
+        actions.appendChild(resetBtn);
+
+        outcomeBox.append(h3, tok, p, actions);
+      } else if (result.emergency_escalation) {
+        const esc = result.emergency_escalation;
+        outcomeBox.className = "action-callout emergency";
+        const h3 = document.createElement("h3");
+        h3.textContent = `National ${esc.toll_free_pstn || "108"} Ambulance Dispatched`;
+        const p = document.createElement("p");
+        p.textContent = `${esc.agency_name} · Urgency: ${esc.triage_urgency_level} · Status: ${esc.cad_status}`;
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-ghost";
+        resetBtn.textContent = "New Triage";
+        resetBtn.addEventListener("click", resetConsole);
+        outcomeBox.append(h3, p, resetBtn);
+      } else if (result.district_escalation) {
+        outcomeBox.className = "action-callout emergency";
+        const h3 = document.createElement("h3");
+        h3.textContent = "Escalated to Varanasi District CMO + 108";
+        const p = document.createElement("p");
+        p.textContent = "All 3 top hospitals were busy or full. Control room and 108 ambulance backup have been notified.";
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-ghost";
+        resetBtn.textContent = "New Triage";
+        resetBtn.addEventListener("click", resetConsole);
+        outcomeBox.append(h3, p, resetBtn);
+      } else if (Array.isArray(result.knowledge_sources) && result.knowledge_sources.length) {
+        outcomeBox.className = "action-callout pass";
+        const h3 = document.createElement("h3");
+        h3.textContent = curState === "WEB_SEARCH_ANSWER" ? "Sources from Live Web Search" : "Grounded Firestore Database Sources";
+        const ul = document.createElement("ul");
+        ul.className = "attempts-list";
+        for (const src of result.knowledge_sources) {
+          const li = document.createElement("li");
+          if (src.url) {
+            const a = document.createElement("a");
+            a.href = src.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = `${src.title} (${src.source}) ↗`;
+            li.appendChild(a);
+          } else {
+            li.textContent = `${src.title} (${src.source})`;
+          }
+          ul.appendChild(li);
+        }
+        outcomeBox.append(h3, ul);
+      }
+
+      // Collapsible clean attempt summary if desk calls happened
+      if (result.desk_verification && Array.isArray(result.desk_verification.attempts) && result.desk_verification.attempts.length) {
+        const det = document.createElement("details");
+        det.className = "panel-disclosure";
+        const sum = document.createElement("summary");
+        sum.textContent = `View Hospital Desk Call Log (${result.desk_verification.attempts.length} attempt${result.desk_verification.attempts.length > 1 ? "s" : ""})`;
+        const ul = document.createElement("ol");
+        ul.className = "attempts-list";
+        for (const a of result.desk_verification.attempts) {
+          const li = document.createElement("li");
+          li.textContent = `${a.hospital_name}: ${a.parsed_outcome} (${a.elapsed_ms} ms)`;
+          if (Array.isArray(a.dialogue_transcript) && a.dialogue_transcript.length) {
+            const sub = document.createElement("div");
+            sub.className = "hint";
+            sub.style.marginTop = "4px";
+            for (const turn of a.dialogue_transcript) {
+              const line = document.createElement("div");
+              line.textContent = `${turn.speaker}: ${turn.text}`;
+              sub.appendChild(line);
+            }
+            li.appendChild(sub);
+          }
+          ul.appendChild(li);
+        }
+        det.append(sum, ul);
+        outcomeBox.appendChild(det);
+      }
+
+      // Ranked hospitals
+      const listEl = el("hospitalList");
+      listEl.replaceChildren();
+      if (!hospitals.length) {
+        el("hospitalsSection").classList.add("hidden");
+      } else {
+        el("hospitalsSection").classList.remove("hidden");
+        hospitals.forEach((h, idx) => {
+          const card = document.createElement("div");
+          card.className = "hospital-card" + (idx === 0 ? " top" : "");
+
+          const head = document.createElement("div");
+          head.className = "hospital-head";
+          const name = document.createElement("span");
+          name.className = "hospital-name";
+          name.textContent = `#${h.rank} ${h.hospital_name}`;
+          const etaBadge = document.createElement("span");
+          etaBadge.className = "badge" + (idx === 0 ? " ok" : "");
+          etaBadge.textContent = `${h.eta_minutes} min · ${h.distance_km} km`;
+          head.append(name, etaBadge);
+
+          const stats = document.createElement("div");
+          stats.className = "hospital-stats";
+          const openLabel = h.open_status_label || (h.is_open_24x7 === false ? "Check Timings" : "Open 24x7");
+          const statItems = [
+            `Doctor: ${h.specialist_role || "Emergency Desk"} (${h.doctor_status || "on_duty"})`,
+            openLabel,
+            h.pmjay_empanelled !== false ? "PM-JAY Ayushman" : "Verify PM-JAY",
+          ];
+          if (h.icu_beds_free !== null && h.icu_beds_free !== undefined) {
+            statItems.push(`ICU Free: ${h.icu_beds_free}`);
+          }
+          if (h.casualty_beds_free !== null && h.casualty_beds_free !== undefined) {
+            statItems.push(`Casualty Free: ${h.casualty_beds_free}`);
+          }
+          for (const txt of statItems) {
+            const s = document.createElement("span");
+            s.textContent = txt;
+            stats.appendChild(s);
+          }
+          if (h.casualty_desk_phone) {
+            const cleanTel = String(h.casualty_desk_phone).replace(/[^\d+]/g, "");
+            if (cleanTel.length >= 6) {
+              const telLink = document.createElement("a");
+              telLink.className = "call-link";
+              telLink.href = `tel:${cleanTel}`;
+              telLink.textContent = `📞 ${h.casualty_desk_phone}`;
+              stats.appendChild(telLink);
+            } else {
+              const s = document.createElement("span");
+              s.textContent = `Desk: ${h.casualty_desk_phone}`;
+              stats.appendChild(s);
+            }
+          }
+          if (h.google_maps_url) {
+            const mLink = document.createElement("a");
+            mLink.href = h.google_maps_url;
+            mLink.target = "_blank";
+            mLink.rel = "noopener";
+            mLink.textContent = "Directions ↗";
+            stats.appendChild(mLink);
+          }
+          card.append(head, stats);
+          listEl.appendChild(card);
+        });
+      }
+
+      const badgeCountEl = el("mobileResultsBadge");
+      if (badgeCountEl) {
+        if (hospitals.length > 0 || curState === "HANDOVER_PREAUTH") {
+          badgeCountEl.textContent = hospitals.length > 0 ? String(hospitals.length) : "✓";
+          badgeCountEl.classList.remove("hidden");
+        } else {
+          badgeCountEl.classList.add("hidden");
+        }
+      }
+      updateMobileActionDock();
+      if (isMobileViewport()) {
+        el("resultsPane")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      announce(`State updated to ${curState}`);
+    }
+
+    function resetConsole() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.agentSpeaking = false;
+      state.priorSpecialtyCode = null;
+      state.pendingTriage = null;
+      state.lastRankedHospitals = [];
+      el("resultsPanel").classList.add("hidden");
+      el("welcomeCard").classList.remove("hidden");
+      el("mobileResultsBadge")?.classList.add("hidden");
+      setMobileView("input");
+      updateMobileActionDock();
+      updateStepper(null);
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("selected"));
+      el("transcript").focus();
+    }
+
+    async function handleUtteranceInput(spokenText, fromVoice = false) {
+      const text = (spokenText || "").trim();
+      if (!text) {
+        if (!fromVoice) await runTriage(false);
+        return;
+      }
+
+      if (state.pendingTriage) {
+        const intent = classifyConfirmation(text);
+        if (intent === "confirm") {
+          logEvent(fromVoice ? "VOICE_CONFIRM" : "TEXT_CONFIRM", text);
+          await runTriage(true);
+          return;
+        }
+        if (intent === "cancel") {
+          logEvent(fromVoice ? "VOICE_CANCEL" : "TEXT_CANCEL", text);
+          state.pendingTriage = null;
+          el("confirmCallout").classList.add("hidden");
+          const cancelMsg = "Theek hai, hospital call cancel kar diya hai. Aap naye lakshan ya dusra hospital bata sakte hain.";
+          state.lastVoiceHindi = cancelMsg;
+          el("agentSpeech").classList.remove("hidden");
+          el("stateBadge").className = "badge";
+          el("stateBadge").textContent = "Call Cancelled";
+          el("voiceText").textContent = `"${cancelMsg}"`;
+          speakResponse(cancelMsg, state.lastResponseLanguage);
+          updateStepper(null);
+          return;
+        }
+        // Preserve specialty context if user overrides location by voice
+        state.priorSpecialtyCode = state.pendingTriage.prior_specialty_code;
+      } else if (isResetCommand(text)) {
+        logEvent("VOICE_RESET", text);
+        resetConsole();
+        return;
+      }
+
+      el("transcript").value = text;
+      await runTriage(false);
+    }
+
+    async function toggleMic() {
+      if (state.micActive) {
+        stopMic();
+        return;
+      }
+      try {
+        await connectWebSocket();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.mediaStream = stream;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        state.audioCtx = ctx;
+        const source = ctx.createMediaStreamSource(stream);
+        const processor = ctx.createScriptProcessor(4096, 1, 1);
+        state.processor = processor;
+
+        processor.onaudioprocess = (ev) => {
+          if (!state.wsReady || !state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+          const f32 = ev.inputBuffer.getChannelData(0);
+          const i16 = new Int16Array(f32.length);
+          for (let i = 0; i < f32.length; i++) {
+            const s = Math.max(-1, Math.min(1, f32[i]));
+            i16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+          }
+          state.ws.send(i16.buffer);
+        };
+
+        source.connect(processor);
+        const muteGain = ctx.createGain();
+        muteGain.gain.value = 0;
+        processor.connect(muteGain);
+        muteGain.connect(ctx.destination);
+        state.muteGain = muteGain;
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          const rec = new SpeechRec();
+          const langPref = el("voiceLanguage")?.value || "auto";
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          rec.lang = langPref === "hinglish" ? "hi-IN" : "en-IN";
+          rec.continuous = !isIOS;
+          rec.interimResults = true;
+          state.bargeInSentForUtterance = false;
+          rec.onresult = (event) => {
+            let finalText = "";
+            let interimText = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const t = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalText += t + " ";
+              else interimText += t;
+            }
+            if (interimText) {
+              if (isSelfEcho(interimText)) return;
+              if (!state.bargeInSentForUtterance) {
+                state.bargeInSentForUtterance = true;
+                triggerBargeIn();
+              }
+              el("micSubtitle").textContent = `Heard: "${interimText.trim()}"`;
+              if (!state.pendingTriage) {
+                el("transcript").value = interimText.trim();
+              }
+            }
+            if (finalText.trim()) {
+              state.bargeInSentForUtterance = false;
+              if (isSelfEcho(finalText)) return;
+              el("micSubtitle").textContent = "Streaming live 16 kHz audio to AyushSync";
+              handleUtteranceInput(finalText.trim(), true);
+            }
+          };
+          rec.onerror = (e) => {
+            logEvent("SPEECH_REC_WARN", e.error);
+            if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+              stopMic();
+            }
+          };
+          rec.onend = () => {
+            if (state.micActive && state.recognition) {
+              setTimeout(() => {
+                if (state.micActive && state.recognition) {
+                  try { state.recognition.start(); } catch (_) {}
+                }
+              }, 180);
+            }
+          };
+          rec.start();
+          state.recognition = rec;
+        }
+
+        state.micActive = true;
+        el("voiceBox").classList.add("listening");
+        el("micTitle").textContent = "Listening… (Tap to Stop)";
+        el("micSubtitle").textContent = "Streaming live 16 kHz audio to AyushSync";
+        el("bargeInBtn").classList.remove("hidden");
+        el("voiceConfirmHint").classList.remove("hidden");
+        updateMobileActionDock();
+        logEvent("MIC_START", "Streaming PCM16 frames");
+      } catch (err) {
+        logEvent("MIC_ERR", String(err));
+        stopMic();
+      }
+    }
+
+    function stopMic() {
+      if (state.recognition) {
+        try { state.recognition.stop(); } catch (_) {}
+        state.recognition = null;
+      }
+      if (state.processor) {
+        state.processor.disconnect();
+        state.processor = null;
+      }
+      if (state.muteGain) {
+        state.muteGain.disconnect();
+        state.muteGain = null;
+      }
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach((t) => t.stop());
+        state.mediaStream = null;
+      }
+      state.micActive = false;
+      el("voiceBox").classList.remove("listening");
+      el("micTitle").textContent = "Tap to Speak (English / Hinglish / Hindi)";
+      el("micSubtitle").textContent = "Live 16 kHz voice stream + speech recognition";
+      el("bargeInBtn").classList.add("hidden");
+      el("voiceConfirmHint").classList.add("hidden");
+      updateMobileActionDock();
+    }
+
+    async function triggerBargeIn() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      try {
+        await connectWebSocket();
+        state.ws.send(JSON.stringify({
+          type: "control",
+          action: "barge_in",
+          event: "barge_in",
+          is_interruption: true,
+          timestamp_ms: Date.now()
+        }));
+      } catch (err) {
+        logEvent("BARGE_IN_ERR", String(err));
+      }
+    }
+
+    function toggleLiveGps() {
+      const btn = el("gpsBtn");
+      const status = el("gpsStatus");
+      if (state.callerCoordinates) {
+        state.callerCoordinates = null;
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = "📍 Use Live GPS";
+        el("originLandmark").disabled = false;
+        status.textContent = "Select a zone or tap Use Live GPS for exact distance.";
+        updateMobileActionDock();
+        if (state.wsReady && state.ws?.readyState === WebSocket.OPEN) {
+          state.ws.send(JSON.stringify({ type: "location_update", coordinates: null }));
+        }
+        return;
+      }
+
+      if (!("geolocation" in navigator)) {
+        status.textContent = "Geolocation is not supported in this browser.";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Getting your GPS coordinates…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          btn.disabled = false;
+          const lat = Math.round(pos.coords.latitude * 100000) / 100000;
+          const lon = Math.round(pos.coords.longitude * 100000) / 100000;
+          state.callerCoordinates = { latitude: lat, longitude: lon };
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = "✓ Live GPS Active (Clear)";
+          el("originLandmark").disabled = true;
+          status.textContent = `Live GPS: ${lat}, ${lon} (±${Math.round(pos.coords.accuracy)} m)`;
+          updateMobileActionDock();
+          logEvent("GPS_LOCKED", state.callerCoordinates);
+          if (state.wsReady && state.ws?.readyState === WebSocket.OPEN) {
+            state.ws.send(JSON.stringify({ type: "location_update", coordinates: state.callerCoordinates }));
+          }
+        },
+        (err) => {
+          btn.disabled = false;
+          status.textContent = `GPS unavailable (${err.message}). Using selected zone.`;
+          logEvent("GPS_ERR", err.message);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    function initPresets() {
+      const grid = el("presetGrid");
+      PRESETS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn";
+        const strong = document.createElement("strong");
+        strong.textContent = p.title;
+        const sub = document.createElement("span");
+        sub.textContent = p.subtitle;
+        btn.append(strong, sub);
+
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          el("transcript").value = p.transcript;
+          el("originLandmark").value = p.origin;
+          state.priorSpecialtyCode = p.priorCode;
+          runTriage(false);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Clear validation styling once user edits symptoms
+    el("transcript").addEventListener("input", () => {
+      if (el("transcript").value.trim()) {
+        el("transcript").classList.remove("user-invalid-fallback");
+        el("transcript").setAttribute("aria-invalid", "false");
+      }
+    });
+
+    // Ctrl+Enter / Cmd+Enter submit respecting IME composition
+    el("transcript").addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        handleUtteranceInput(el("transcript").value, false);
+      }
+    });
+
+    el("triageForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      unlockMobileAudio();
+      handleUtteranceInput(el("transcript").value, false);
+    });
+    el("confirmOutboundBtn").addEventListener("click", () => { unlockMobileAudio(); runTriage(true); });
+    el("resetBtn").addEventListener("click", resetConsole);
+    el("gpsBtn").addEventListener("click", toggleLiveGps);
+    el("micBtn").addEventListener("click", () => { unlockMobileAudio(); toggleMic(); });
+    el("bargeInBtn").addEventListener("click", triggerBargeIn);
+    el("stopVoiceBtn").addEventListener("click", triggerBargeIn);
+    el("replayVoiceBtn").addEventListener("click", () => { unlockMobileAudio(); speakResponse(state.lastVoiceHindi); });
+    el("clearLogBtn").addEventListener("click", () => { el("eventLog").textContent = ""; });
+    el("mobileTabInput")?.addEventListener("click", () => setMobileView("input"));
+    el("mobileTabResults")?.addEventListener("click", () => setMobileView("results"));
+    el("mobileGpsBtn")?.addEventListener("click", toggleLiveGps);
+    el("mobileMicBtn")?.addEventListener("click", () => { unlockMobileAudio(); toggleMic(); });
+    el("mobileActionBtn")?.addEventListener("click", () => {
+      unlockMobileAudio();
+      if (state.pendingTriage) {
+        runTriage(true);
+      } else {
+        setMobileView("input");
+        handleUtteranceInput(el("transcript").value, false);
+      }
+    });
+
+    initPresets();
+    updateMobileActionDock();
+    fetchHealth();
+  </script>
+</body>
+</html>

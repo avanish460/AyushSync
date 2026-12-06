@@ -36,17 +36,20 @@ class TriageAssessment:
     extracted_abha_number: Optional[str]
     origin_landmark: str
     is_barge_in_override: bool
+    has_explicit_landmark_override: bool = False
     distress_terms: list[str] = field(default_factory=list)
     ambiguity_fallback: bool = False
+    needs_clarification: bool = False
+    condition_summary: str = ""
     policy_match: Optional[PolicySearchResult] = None
 
 
 CRITICAL_108_PATTERNS: list[tuple[str, str]] = [
-    (r"\b108\b|ambulance\s+bhej|108\s+bhej", "CARDIAC_ARREST"),
-    (r"cardiac\s*arrest|dil\s+band|pulse\s+nahi|saans\s+band", "CARDIAC_ARREST"),
-    (r"behosh|unconscious|khoon\s+beh|sir\s+se\s+khoon|sir\s+par\s+chot|brain\s+hemorrhage", "CRITICAL_TRAUMA"),
-    (r"5\s+din\s+ka\s+baby|newborn.*saans|navjat.*saans|neonatal", "NEONATAL_CRISIS"),
-    (r"gale\s+mein\s+atak.*saans|airway\s+obstruction|saans\s+nahi\s+aa\s+rahi", "RESPIRATORY_FAILURE"),
+    (r"\b108\b|ambulance\s+bhej|108\s+bhej|एंबुलेंस", "CARDIAC_ARREST"),
+    (r"cardiac\s*arrest|dil\s+band|pulse\s+nahi|saans\s+band|दिल\s+बंद|सांस\s+बंद", "CARDIAC_ARREST"),
+    (r"behosh|unconscious|khoon\s+beh|sir\s+se\s+khoon|sir\s+par\s+chot|brain\s+hemorrhage|बेहोश|सिर\s+से\s+खून|सिर\s+में\s+चोट|खून\s+बह", "CRITICAL_TRAUMA"),
+    (r"5\s+din\s+ka\s+baby|newborn.*saans|navjat.*saans|neonatal|नवजात.*सांस", "NEONATAL_CRISIS"),
+    (r"gale\s+mein\s+atak.*saans|airway\s+obstruction|saans\s+nahi\s+aa\s+rahi|सांस\s+नहीं\s+आ", "RESPIRATORY_FAILURE"),
 ]
 
 HIGH_SEVERITY_HINTS = (
@@ -54,16 +57,31 @@ HIGH_SEVERITY_HINTS = (
     "bleeding", "pregnancy", "jhatke", "seizure", "awaaz ladkhada",
     "muh tedha", "haath kaam nahi", "gas cylinder blast", "jal gayi",
     "ungli kat", "khoon ruk nahi", "accident",
+    "सीने में दर्द", "छाती में दर्द", "हार्ट अटैक", "दिल का दौरा",
+    "एक्सीडेंट", "दुर्घटना", "खून", "बेहोश", "गर्भवती", "प्रसव",
+    "झटके", "जल गया", "जल गई", "लकवा",
 )
 
 LANDMARK_PATTERNS: list[tuple[str, str]] = [
-    (r"cantt|junction|station|orderly\s*bazar", "Varanasi_Cantt_Station"),
-    (r"godowlia|dashashwamedh|kabir\s*chaura", "Godowlia_Chowk"),
-    (r"lanka|bhu|sundarpur|durgakund", "Lanka_BHU"),
-    (r"sarnath|pandeypur|paharia", "Sarnath_Chowk"),
-    (r"babatpur|airport", "Babatpur_Airport"),
-    (r"ramnagar", "Ramnagar_Chowk"),
+    (r"cantt|junction|station|orderly\s*bazar|कैंट|जंक्शन", "Varanasi_Cantt_Station"),
+    (r"godowlia|dashashwamedh|kabir\s*chaura|गोदौलिया|दशाश्वमेध", "Godowlia_Chowk"),
+    (r"lanka|bhu|sundarpur|durgakund|लंका|बीएचयू|सुंदरपुर", "Lanka_BHU"),
+    (r"sarnath|pandeypur|paharia|सारनाथ|पांडेयपुर", "Sarnath_Chowk"),
+    (r"babatpur|airport|बाबतपुर|एयरपोर्ट", "Babatpur_Airport"),
+    (r"ramnagar|रामनगर", "Ramnagar_Chowk"),
 ]
+
+NEAREST_HINTS = (
+    "ruko", "ek second suniye", "pehle se", "ke paas wala", "nearest",
+    "closest", "around me", "nearby", "nazdeek", "paas mein",
+    "नजदीक", "पास वाला", "आसपास", "सबसे पास",
+)
+
+NON_CLINICAL_GREETINGS = {
+    "hi", "hello", "hey", "namaste", "namaskar", "hii", "hlo",
+    "good morning", "good afternoon", "good evening",
+    "नमस्ते", "नमस्कार", "हेलो", "हाय", "प्रणाम",
+}
 
 
 class Agent1Triage:
@@ -105,10 +123,31 @@ class Agent1Triage:
         prior_specialty_code: Optional[str] = None,
     ) -> TriageAssessment:
         """Analyze a Hinglish/Hindi utterance and produce a structured TriageAssessment."""
-        lowered = (transcript or "").lower()
-        is_barge_in_override = any(
-            kw in lowered for kw in ("ruko", "ek second suniye", "pehle se", "ke paas wala")
-        )
+        lowered = (transcript or "").strip().lower()
+        cleaned_greeting = re.sub(r"[।,.!?]+", "", lowered).strip()
+        is_barge_in_override = any(kw in lowered for kw in NEAREST_HINTS)
+
+        # If caller only greeted or didn't mention any medical symptom yet, ask clearly before calling hospitals
+        if cleaned_greeting in NON_CLINICAL_GREETINGS or len(cleaned_greeting) < 3:
+            return TriageAssessment(
+                transcript=transcript,
+                specialty_code="ER",
+                specialty_name="General Emergency Triage",
+                confidence=0.0,
+                severity=TraumaSeverity.URGENT,
+                requires_icu=False,
+                required_bed_type="casualty_triage",
+                escalate_108_immediately=False,
+                escalation_urgency_level=None,
+                extracted_abha_number=None,
+                origin_landmark=self.extract_origin_landmark(transcript, default_origin),
+                is_barge_in_override=False,
+                distress_terms=[],
+                ambiguity_fallback=True,
+                needs_clarification=True,
+                condition_summary="Unclear symptoms — awaiting patient distress description",
+                policy_match=None,
+            )
 
         # Barge-in location override (e.g., VT_015) preserves clinical specialty context if present
         matches = await self.vertex_search.search_specialty_policy(transcript, top_k=3)
@@ -116,15 +155,33 @@ class Agent1Triage:
         if (
             is_barge_in_override
             and prior_specialty_code
-            and "cantt ke paas wala hospital" in lowered
+            and ("cantt ke paas wala hospital" in lowered or top_match.confidence < 0.72)
         ):
             chosen_code = prior_specialty_code
-            chosen_name = top_match.specialty_name if top_match.specialty_code == chosen_code else "Polytrauma"
+            pkg = await self.vertex_search.firestore.get_hbp_package(chosen_code)
+            chosen_name = (
+                top_match.specialty_name
+                if top_match.specialty_code == chosen_code
+                else (pkg.get("specialty_name") if pkg else "Emergency Care")
+            )
             confidence = max(top_match.confidence, 0.90)
         else:
             chosen_code = top_match.specialty_code
             chosen_name = top_match.specialty_name
             confidence = top_match.confidence
+
+        # If nothing matched clinically (pure fallback ER with 0.50 confidence and not explicitly emergency/injury), ask for symptom details
+        needs_clarification = (
+            confidence <= 0.50
+            and not is_barge_in_override
+            and not any(
+                w in lowered
+                for w in (
+                    "emergency", "hospital", "doctor", "dard", "pain", "chot",
+                    "bleed", "khoon", "bite", "अस्पताल", "डॉक्टर", "दर्द", "चोट", "इमरजेंसी",
+                )
+            )
+        )
 
         ambiguity_fallback = confidence < VertexSearchService.CONFIDENCE_THRESHOLD
         escalate_108, esc_level = self.detect_108_escalation(transcript, chosen_code)
@@ -149,6 +206,10 @@ class Agent1Triage:
         distress_terms = [
             term for term in HIGH_SEVERITY_HINTS if term in lowered
         ]
+        explicit_landmark_in_text = any(
+            re.search(pattern, lowered) for pattern, _ in LANDMARK_PATTERNS
+        )
+        condition_summary = f"{chosen_name} ({severity.value.lower()}): {transcript[:120]}"
 
         return TriageAssessment(
             transcript=transcript,
@@ -163,7 +224,10 @@ class Agent1Triage:
             extracted_abha_number=self.extract_abha_number(transcript),
             origin_landmark=self.extract_origin_landmark(transcript, default_origin),
             is_barge_in_override=is_barge_in_override,
+            has_explicit_landmark_override=is_barge_in_override and explicit_landmark_in_text,
             distress_terms=distress_terms,
             ambiguity_fallback=ambiguity_fallback,
+            needs_clarification=needs_clarification,
+            condition_summary=condition_summary,
             policy_match=top_match,
         )

@@ -51,14 +51,28 @@ class MessagingService:
         beneficiary: Optional[dict[str, Any]] = None,
         language: str = "hi",
         eta_minutes: Optional[int] = None,
+        caller_coordinates: Optional[dict[str, float]] = None,
     ) -> DispatchRecord:
         """Dispatch SMS + WhatsApp handover bundle with emergency gate coordinates."""
         gate = hospital.get("emergency_gate", {})
-        nav_url = gate.get("google_maps_navigation_url") or (
-            "https://www.google.com/maps/dir/?api=1"
-            f"&destination={hospital['geo_point']['latitude']},{hospital['geo_point']['longitude']}"
-            "&travelmode=driving"
-        )
+        if (
+            caller_coordinates is not None
+            and "latitude" in caller_coordinates
+            and "longitude" in caller_coordinates
+            and "geo_point" in hospital
+        ):
+            nav_url = (
+                "https://www.google.com/maps/dir/?api=1"
+                f"&origin={caller_coordinates['latitude']},{caller_coordinates['longitude']}"
+                f"&destination={hospital['geo_point']['latitude']},{hospital['geo_point']['longitude']}"
+                "&travelmode=driving"
+            )
+        else:
+            nav_url = gate.get("google_maps_navigation_url") or (
+                "https://www.google.com/maps/dir/?api=1"
+                f"&destination={hospital['geo_point']['latitude']},{hospital['geo_point']['longitude']}"
+                "&travelmode=driving"
+            )
         rmo_phone = hospital.get("contact", {}).get("rmo_emergency_mobile", "")
         casualty_phone = hospital.get("contact", {}).get("casualty_desk_phone", "")
         hosp_name = hospital.get("hospital_name", "PM-JAY Hospital")

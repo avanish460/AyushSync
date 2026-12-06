@@ -53,6 +53,8 @@ class Agent4PreAuthHandover:
         required_bed_type: str = "icu_ventilator",
         beneficiary_identifier: Optional[str] = None,
         caller_phone: str = "+91-9000010001",
+        caller_coordinates: Optional[dict[str, float]] = None,
+        response_language: str = "hinglish",
     ) -> PreAuthHandoverResult:
         """Reserve bed capacity, verify ABHA/PM-JAY wallet, and dispatch route guide."""
         beneficiary = (
@@ -84,21 +86,34 @@ class Agent4PreAuthHandover:
             preauth_token=preauth_token,
             hospital=hospital.hospital_doc,
             beneficiary=beneficiary,
-            language="hi",
+            language="en" if response_language == "en" else "hi",
             eta_minutes=hospital.eta_minutes,
+            caller_coordinates=caller_coordinates,
         )
 
         nav_url = dispatch_record.payload.get("navigation_url", "")
-        override_note = (
-            " District Nodal Officer PM-JAY emergency override flag bhi bhej diya gaya hai."
-            if dno_override
-            else ""
-        )
-        closing_voice_hi = (
-            f"Aapki admission {hospital.hospital_name} mein confirm ho gayi hai. "
-            f"{hospital.specialist_role} aur bed ready hai. Pre-authorization ticket number "
-            f"{preauth_token} generate ho gaya hai aur Google Maps rasta WhatsApp va SMS par bhej diya gaya hai.{override_note}"
-        )
+        if response_language == "en":
+            override_note = (
+                " A District Nodal Officer PM-JAY emergency override flag has also been submitted."
+                if dno_override
+                else ""
+            )
+            closing_voice = (
+                f"Your bed at {hospital.hospital_name} is now confirmed and booked. "
+                f"{hospital.specialist_role} is on duty and 1 bed is reserved. "
+                f"Your PM-JAY pre-authorization token is {preauth_token}, and the Google Maps route has been sent to you.{override_note}"
+            )
+        else:
+            override_note = (
+                " District Nodal Officer PM-JAY emergency override flag bhi bhej diya gaya hai."
+                if dno_override
+                else ""
+            )
+            closing_voice = (
+                f"Aapki admission {hospital.hospital_name} mein confirm ho gayi hai. "
+                f"{hospital.specialist_role} aur bed ready hai. Pre-authorization ticket number "
+                f"{preauth_token} generate ho gaya hai aur Google Maps rasta WhatsApp va SMS par bhej diya gaya hai.{override_note}"
+            )
 
         return PreAuthHandoverResult(
             preauth_token=preauth_token,
@@ -114,5 +129,5 @@ class Agent4PreAuthHandover:
             dno_override_required=dno_override,
             google_maps_url=nav_url,
             dispatch_record=dispatch_record,
-            closing_voice_hindi=closing_voice_hi,
+            closing_voice_hindi=closing_voice,
         )

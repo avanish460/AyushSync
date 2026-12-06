@@ -195,7 +195,13 @@ class GeminiLiveClient:
         tool_handler: Optional[ToolHandler] = None,
     ) -> None:
         self.model = model or os.getenv("GEMINI_LIVE_MODEL", "gemini-2.0-flash-exp")
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY", "")
+        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
+        self.use_vertex = (
+            os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in {"1", "true", "yes"}
+            or (bool(os.getenv("K_SERVICE")) and not self.api_key)
+        )
+        self.gcp_project = os.getenv("GCP_PROJECT", "ayushsync-production")
+        self.gcp_region = os.getenv("GCP_REGION", "asia-south1")
         self.tool_handler = tool_handler
 
         self._client: Any = None
@@ -212,12 +218,12 @@ class GeminiLiveClient:
 
     @property
     def is_live_api_configured(self) -> bool:
-        return bool(self.api_key)
+        return bool(self.api_key or self.use_vertex)
 
     async def connect(self) -> None:
-        """Open bidirectional Gemini Live stream if API key is set, else run local live bridge."""
+        """Open bidirectional Gemini Live stream via Vertex AI or AI Studio, else local bridge."""
         self._generation_cancelled.clear()
-        if not self.api_key:
+        if not self.is_live_api_configured:
             self._connected = True
             return
 
@@ -225,7 +231,14 @@ class GeminiLiveClient:
             from google import genai
             from google.genai import types
 
-            self._client = genai.Client(api_key=self.api_key)
+            if self.use_vertex:
+                self._client = genai.Client(
+                    vertexai=True,
+                    project=self.gcp_project,
+                    location=self.gcp_region,
+                )
+            else:
+                self._client = genai.Client(api_key=self.api_key)
             config = types.LiveConnectConfig(
                 response_modalities=["AUDIO"],
                 system_instruction=types.Content(

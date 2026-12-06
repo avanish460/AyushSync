@@ -24,6 +24,7 @@ from src.adk_agents.agent3_outbound_desk import Agent3OutboundDesk, DeskVerifica
 from src.adk_agents.agent4_preauth_handover import Agent4PreAuthHandover, PreAuthHandoverResult
 from src.adk_agents.emergency_bridge import Emergency108Bridge, EmergencyEscalationResult
 from src.services.firestore_service import FirestoreService
+from src.services.language_utils import detect_user_language
 from src.services.messaging_service import MessagingService
 from src.services.vertex_search_service import VertexSearchService
 
@@ -36,8 +37,10 @@ class TriagePipelineState(TypedDict, total=False):
     abha_or_beneficiary_id: Optional[str]
     prior_specialty_code: Optional[str]
     current_shift: Optional[str]
+    caller_coordinates: Optional[dict[str, float]]
     user_confirmed_outbound: bool
     simulated_desk_outcomes: Optional[dict[str, str]]
+    response_language: str
 
     # Runtime state transitions
     current_state: str
@@ -85,6 +88,7 @@ class AyushSyncOrchestrator:
         builder = StateGraph(TriagePipelineState)
 
         builder.add_node("triage_evaluation", self._node_triage_evaluation)
+        builder.add_node("clarify_symptoms", self._node_clarify_symptoms)
         builder.add_node("emergency_108_bridge", self._node_emergency_108_bridge)
         builder.add_node("roster_capacity_query", self._node_roster_capacity_query)
         builder.add_node("spoken_confirmation", self._node_spoken_confirmation)
@@ -97,10 +101,12 @@ class AyushSyncOrchestrator:
             "triage_evaluation",
             self._route_after_triage,
             {
+                "clarify_symptoms": "clarify_symptoms",
                 "emergency_108_bridge": "emergency_108_bridge",
                 "roster_capacity_query": "roster_capacity_query",
             },
         )
+        builder.add_edge("clarify_symptoms", END)
         builder.add_edge("emergency_108_bridge", END)
         builder.add_edge("roster_capacity_query", "spoken_confirmation")
         builder.add_conditional_edges(
@@ -147,28 +153,57 @@ class AyushSyncOrchestrator:
                 "origin_landmark": assessment.origin_landmark,
                 "is_barge_in_override": assessment.is_barge_in_override,
                 "ambiguity_fallback": assessment.ambiguity_fallback,
+                "needs_clarification": assessment.needs_clarification,
+                "condition_summary": assessment.condition_summary,
             },
         }
 
     @staticmethod
     def _route_after_triage(state: TriagePipelineState) -> str:
         assessment = state["_assessment_obj"]
+        if assessment.needs_clarification:
+            return "clarify_symptoms"
         if assessment.escalate_108_immediately:
             return "emergency_108_bridge"
         return "roster_capacity_query"
 
+    async def _node_clarify_symptoms(self, state: TriagePipelineState) -> dict[str, Any]:
+        lang = state.get("response_language", "hinglish")
+        prompt = (
+            "Hello! I am AyushSync, your PM-JAY emergency assistant. "
+            "Please tell me what symptoms or medical emergency the patient is experiencing "
+            "(such as chest pain, fever, breathing difficulty, or an injury), "
+            "so I can check the nearest open hospital and on-duty doctor."
+            if lang == "en"
+            else "Namaste! Main AyushSync PM-JAY emergency sahayak hoon. "
+            "Kripya batayein patient ko kya takleef ya emergency hai "
+            "(jaise sine mein dard, chot, bukhar, ya saans ki dikkat), "
+            "taki main aapke paas ka sahi Ayushman hospital aur on-duty doctor check kar sakoon."
+        )
+        return {
+            "current_state": "CLARIFY_SYMPTOMS",
+            "state_trace": ["CLARIFY_SYMPTOMS"],
+            "ranked_hospitals": [],
+            "response_language": lang,
+            "final_voice_response_hindi": prompt,
+        }
+
     async def _node_emergency_108_bridge(self, state: TriagePipelineState) -> dict[str, Any]:
         assessment = state["_assessment_obj"]
+        lang = state.get("response_language", "hinglish")
         esc: EmergencyEscalationResult = await self.emergency_bridge.escalate(
             caller_phone=state.get("caller_phone", "+91-9000010001"),
             current_location_landmark=assessment.origin_landmark,
             clinical_distress_summary=assessment.transcript,
             triage_urgency_level=assessment.escalation_urgency_level or "CRITICAL_TRAUMA",
+            coordinates=state.get("caller_coordinates"),
+            response_language=lang,
         )
         return {
             "current_state": "EMERGENCY_108_BRIDGE",
             "state_trace": ["EMERGENCY_108_BRIDGE"],
             "emergency_escalation": asdict(esc),
+            "response_language": lang,
             "final_voice_response_hindi": esc.caller_announcement_hindi,
         }
 
@@ -186,6 +221,9 @@ class AyushSyncOrchestrator:
             top_k=3,
             prefer_nearest=assessment.is_barge_in_override,
             exclude_hospital_ids=excluded,
+            caller_coordinates=(
+                None if assessment.has_explicit_landmark_override else state.get("caller_coordinates")
+            ),
         )
         return {
             "current_state": "ROSTER_CAPACITY_QUERY",
@@ -205,6 +243,11 @@ class AyushSyncOrchestrator:
                     "eta_minutes": h.eta_minutes,
                     "rank_score": h.rank_score,
                     "casualty_desk_phone": h.casualty_desk_phone,
+                    "is_open_24x7": h.is_open_24x7,
+                    "pmjay_empanelled": h.pmjay_empanelled,
+                    "doctor_status": h.doctor_status,
+                    "shift_window_display": h.shift_window_display,
+                    "verification_source": h.verification_source,
                 }
                 for h in ranked
             ],
@@ -213,18 +256,25 @@ class AyushSyncOrchestrator:
     async def _node_spoken_confirmation(self, state: TriagePipelineState) -> dict[str, Any]:
         ranked = state.get("_ranked_objs", [])
         assessment = state["_assessment_obj"]
+        lang = state.get("response_language", "hinglish")
         if not ranked:
             prompt = (
-                "Kshama karein, abhi kisi bhi nazdeeki hospital mein ICU bed available nahi dikh raha. "
+                "Sorry, no nearby hospital currently shows available ICU bed capacity. "
+                "I am immediately connecting you to National 108 and the District CMO control room."
+                if lang == "en"
+                else "Kshama karein, abhi kisi bhi nazdeeki hospital mein ICU bed available nahi dikh raha. "
                 "Main turant 108 aur District CMO control room ko connect kar raha hoon."
             )
         else:
-            prompt = self.agent3.build_readback_prompt(ranked[0], assessment.required_bed_type)
+            prompt = self.agent3.build_readback_prompt(
+                ranked[0], assessment.required_bed_type, response_language=lang
+            )
 
         return {
             "current_state": "SPOKEN_CONFIRMATION",
             "state_trace": ["SPOKEN_CONFIRMATION"],
             "readback_prompt_hindi": prompt,
+            "response_language": lang,
             "final_voice_response_hindi": prompt,
         }
 
@@ -237,12 +287,14 @@ class AyushSyncOrchestrator:
     async def _node_outbound_verification(self, state: TriagePipelineState) -> dict[str, Any]:
         assessment = state["_assessment_obj"]
         ranked = state.get("_ranked_objs", [])
+        lang = state.get("response_language", "hinglish")
         desk_res = await self.agent3.verify_with_failover(
             ranked_hospitals=ranked,
-            chief_complaint=assessment.specialty_name,
+            chief_complaint=assessment.condition_summary or assessment.specialty_name,
             required_bed_type=assessment.required_bed_type,
             origin_landmark=assessment.origin_landmark,
             simulated_outcomes=state.get("simulated_desk_outcomes"),
+            preferred_language=lang,
         )
         return {
             "current_state": "OUTBOUND_VERIFICATION",
@@ -273,6 +325,7 @@ class AyushSyncOrchestrator:
         assessment = state["_assessment_obj"]
         assert desk_res.confirmed_hospital is not None
         abha_id = state.get("abha_or_beneficiary_id") or assessment.extracted_abha_number
+        lang = state.get("response_language", "hinglish")
 
         handover: PreAuthHandoverResult = await self.agent4.execute_handover(
             hospital=desk_res.confirmed_hospital,
@@ -280,6 +333,8 @@ class AyushSyncOrchestrator:
             required_bed_type=assessment.required_bed_type,
             beneficiary_identifier=abha_id,
             caller_phone=state.get("caller_phone", "+91-9000010001"),
+            caller_coordinates=state.get("caller_coordinates"),
+            response_language=lang,
         )
         return {
             "current_state": "HANDOVER_PREAUTH",
@@ -297,17 +352,20 @@ class AyushSyncOrchestrator:
                 "google_maps_url": handover.google_maps_url,
                 "dispatch_status": handover.dispatch_record.status,
             },
+            "response_language": lang,
             "final_voice_response_hindi": handover.closing_voice_hindi,
         }
 
     async def _node_district_control_room(self, state: TriagePipelineState) -> dict[str, Any]:
         cmo = await self.firestore.get_escalation_node("ESC_CMO_VNS") or {}
         assessment = state["_assessment_obj"]
+        lang = state.get("response_language", "hinglish")
         esc = await self.emergency_bridge.escalate(
             caller_phone=state.get("caller_phone", "+91-9000010001"),
             current_location_landmark=assessment.origin_landmark,
             clinical_distress_summary=assessment.transcript,
             triage_urgency_level="CRITICAL_TRAUMA",
+            response_language=lang,
         )
         return {
             "current_state": "DISTRICT_CONTROL_ROOM",
@@ -316,8 +374,12 @@ class AyushSyncOrchestrator:
                 "cmo_node": cmo,
                 "emergency_108_backup": asdict(esc),
             },
+            "response_language": lang,
             "final_voice_response_hindi": (
-                "Teeno hospitals ke emergency desk abhi busy ya full hain. "
+                "All three top hospitals are currently busy or at full capacity. "
+                "I am immediately connecting you to the Varanasi District CMO control room and National 108 ambulance backup."
+                if lang == "en"
+                else "Teeno hospitals ke emergency desk abhi busy ya full hain. "
                 "Main turant Varanasi District CMO control room aur 108 ambulance ko jod raha hoon."
             ),
         }
@@ -333,8 +395,11 @@ class AyushSyncOrchestrator:
         prior_specialty_code: Optional[str] = None,
         current_shift: Optional[str] = None,
         simulated_desk_outcomes: Optional[dict[str, str]] = None,
+        caller_coordinates: Optional[dict[str, float]] = None,
+        preferred_language: Optional[str] = None,
     ) -> dict[str, Any]:
         """Execute the 4-Agent LangGraph state machine and return a JSON-safe summary."""
+        lang = detect_user_language(transcript, preferred_language=preferred_language)
         initial_state: TriagePipelineState = {
             "session_id": session_id,
             "transcript": transcript,
@@ -343,8 +408,10 @@ class AyushSyncOrchestrator:
             "abha_or_beneficiary_id": abha_or_beneficiary_id,
             "prior_specialty_code": prior_specialty_code,
             "current_shift": current_shift,
+            "caller_coordinates": caller_coordinates,
             "user_confirmed_outbound": user_confirmed_outbound,
             "simulated_desk_outcomes": simulated_desk_outcomes,
+            "response_language": lang,
             "state_trace": [],
         }
         result: dict[str, Any] = await self._graph.ainvoke(initial_state)
@@ -361,6 +428,7 @@ class AyushSyncOrchestrator:
                 origin_landmark=args.get("origin_landmark", "Varanasi_Cantt_Station"),
                 requires_icu=bool(args.get("requires_icu", True)),
                 current_shift=args.get("current_shift"),
+                caller_coordinates=args.get("caller_coordinates"),
             )
             return {
                 "hospitals": [
@@ -423,6 +491,7 @@ class AyushSyncOrchestrator:
                 ),
                 clinical_distress_summary=args.get("clinical_distress_summary", "Critical trauma"),
                 triage_urgency_level=args.get("triage_urgency_level", "CRITICAL_TRAUMA"),
+                coordinates=args.get("coordinates") or args.get("caller_coordinates"),
             )
             return asdict(esc)
 

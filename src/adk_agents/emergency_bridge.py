@@ -43,6 +43,7 @@ class Emergency108Bridge:
         clinical_distress_summary: str,
         triage_urgency_level: str = "CRITICAL_TRAUMA",
         coordinates: Optional[dict[str, float]] = None,
+        response_language: str = "hinglish",
     ) -> EmergencyEscalationResult:
         """Select UP 108 or 102 endpoint from telephony_registry and execute warm transfer."""
         is_neonatal = triage_urgency_level == "NEONATAL_CRISIS"
@@ -87,8 +88,10 @@ class Emergency108Bridge:
             except Exception:
                 cad_status = "sip_fallback_queued"
 
-        announcement_hi = (
-            "Yeh gambhir aapatkaal hai. Main turant aapki call National 108 "
+        announcement_msg = (
+            "This is a critical emergency. I am immediately connecting you to National 108 Ambulance Dispatch. Please stay on the line."
+            if response_language == "en"
+            else "Yeh gambhir aapatkaal hai. Main turant aapki call National 108 "
             "Ambulance Dispatcher ko connect kar raha hoon. Kripya line par bane rahein."
         )
         briefing_5s = (
@@ -106,7 +109,7 @@ class Emergency108Bridge:
             cad_webhook_url=cad_url,
             cad_status=cad_status,
             triage_urgency_level=triage_urgency_level,
-            caller_announcement_hindi=announcement_hi,
+            caller_announcement_hindi=announcement_msg,
             briefing_script_5s=briefing_5s,
             cad_payload=cad_payload,
         )

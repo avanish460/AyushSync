@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Terraform local state & provider cache
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+
+# OS
+.DS_Store
+Thumbs.db

@@ -11,9 +11,13 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Optional
+from urllib.parse import quote
+from xml.sax.saxutils import escape as xml_escape
 
 import httpx
 
@@ -34,6 +38,30 @@ class DeskCallAttempt:
     confirmation_token: Optional[str]
     elapsed_ms: float
     failover_triggered: bool
+    dialogue_transcript: list[dict[str, str]] = field(default_factory=list)
+
+
+@dataclass
+class TwilioCallSession:
+    """Tracks live two-way conversational state for an active Twilio hospital call."""
+
+    call_id: str
+    hospital: RankedHospital
+    chief_complaint: str
+    required_bed_type: str
+    origin_landmark: str
+    public_base_url: str
+    preferred_language: str = "hinglish"
+    ayushman_accepted: Optional[bool] = None
+    ward_open: Optional[bool] = None
+    doctor_available: Optional[bool] = None
+    bed_available: Optional[bool] = None
+    current_question: str = "ayushman"  # ayushman -> doctor_and_bed
+    dialogue_transcript: list[dict[str, str]] = field(default_factory=list)
+    final_outcome: Optional[str] = None
+    final_reason_hindi: str = ""
+    call_sid: Optional[str] = None
+    done_event: asyncio.Event = field(default_factory=asyncio.Event)
 
 
 @dataclass
@@ -58,25 +86,515 @@ class Agent3OutboundDesk:
         messaging_service: Optional[MessagingService] = None,
         timeout_seconds: float = 25.0,
         telephony_webhook_url: Optional[str] = None,
+        twilio_account_sid: Optional[str] = None,
+        twilio_auth_token: Optional[str] = None,
+        twilio_from_number: Optional[str] = None,
+        test_target_phone: Optional[str] = None,
+        public_base_url: Optional[str] = None,
+        http_transport: Optional[httpx.AsyncBaseTransport] = None,
     ) -> None:
         self.firestore = firestore_service or FirestoreService()
         self.messaging = messaging_service or MessagingService()
         self.timeout_seconds = timeout_seconds
         self.telephony_webhook_url = telephony_webhook_url or os.getenv("TELEPHONY_SIP_WEBHOOK", "")
+        self.twilio_account_sid = (
+            twilio_account_sid if twilio_account_sid is not None else os.getenv("TWILIO_ACCOUNT_SID", "")
+        ).strip()
+        self.twilio_auth_token = (
+            twilio_auth_token if twilio_auth_token is not None else os.getenv("TWILIO_AUTH_TOKEN", "")
+        ).strip()
+        self.twilio_from_number = (
+            twilio_from_number if twilio_from_number is not None else os.getenv("TWILIO_FROM_NUMBER", "")
+        ).strip()
+        self.test_target_phone = (
+            test_target_phone if test_target_phone is not None else os.getenv("TEST_CALL_TARGET_PHONE", "")
+        ).strip()
+        self.public_base_url = (
+            public_base_url if public_base_url is not None else os.getenv("PUBLIC_BASE_URL", "")
+        ).strip().rstrip("/")
+        self._http_transport = http_transport
+        self.active_twilio_calls: dict[str, TwilioCallSession] = {}
+
+    @property
+    def is_twilio_configured(self) -> bool:
+        return bool(self.twilio_account_sid and self.twilio_auth_token and self.twilio_from_number)
+
+    def resolve_target_phone(self, hospital: RankedHospital) -> str:
+        """Route outbound calls to TEST_CALL_TARGET_PHONE when set for safe live testing."""
+        return self.test_target_phone or hospital.casualty_desk_phone
+
+    @staticmethod
+    def build_twilio_twiml(script_hindi: str) -> str:
+        """Build safe TwiML speaking the Hindi casualty desk verification script."""
+        safe_script = xml_escape(script_hindi or "")
+        return (
+            "<Response>"
+            f'<Say language="hi-IN">{safe_script}</Say>'
+            '<Pause length="1"/>'
+            '<Say language="en-IN">Please note: to enable two-way speech reply on phone calls, configure PUBLIC_BASE_URL.</Say>'
+            "</Response>"
+        )
+
+    @staticmethod
+    def _bed_label(required_bed_type: str) -> str:
+        return {
+            "icu_ventilator": "1 ICU ventilator bed",
+            "hdu_oxygen": "1 HDU oxygen bed",
+            "casualty_triage": "1 emergency casualty bed",
+        }.get(required_bed_type, "1 emergency bed")
+
+    @staticmethod
+    def _clean_complaint_for_speech(chief_complaint: str) -> str:
+        cleaned = re.sub(r"^[A-Za-z &/]+\((?:critical|high|urgent)\):\s*", "", chief_complaint or "", flags=re.IGNORECASE).strip()
+        return cleaned or (chief_complaint or "emergency")
+
+    def build_opening_twiml(self, session: TwilioCallSession) -> str:
+        """Generate Turn-1 human-like bilingual (English / Hinglish) greeting asking Ayushman first."""
+        bed_label = self._bed_label(session.required_bed_type)
+        spoken_issue = self._clean_complaint_for_speech(session.chief_complaint)
+        loc_name = session.origin_landmark.replace("_", " ")
+        if session.preferred_language == "en":
+            tts_lang = "en-IN"
+            opening = (
+                f"Hello, I am calling from AyushSync PM-JAY emergency desk. "
+                f"We have an emergency patient near {loc_name} with {spoken_issue}, "
+                f"and we need a {session.hospital.specialist_role} and {bed_label}. "
+                f"First, please confirm whether you currently accept the Ayushman Bharat card. Please say yes or no."
+            )
+            no_reply = "Sorry, I did not hear a response. Checking the next hospital now. Thank you."
+        else:
+            tts_lang = "hi-IN"
+            opening = (
+                f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. "
+                f"Hamare paas {loc_name} ke paas ek emergency patient hain, "
+                f"unhe {spoken_issue} ki dikkat hai aur {bed_label} chahiye. "
+                f"Sabse pehle batayein, kya aapke hospital mein abhi Ayushman Bharat card accept ho raha hai? Haan ya na bolein."
+            )
+            no_reply = "Maaf kijiye, koi jawab nahi mila. Main dusre hospital se check karta hoon. Namaste."
+        if not session.dialogue_transcript:
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": opening})
+        turn_url = xml_escape(
+            f"{session.public_base_url}/api/v1/telephony/twilio/turn?call_id={quote(session.call_id)}"
+        )
+        return (
+            "<Response>"
+            f'<Gather input="speech dtmf" language="{tts_lang}" speechTimeout="auto" numDigits="1" action="{turn_url}" method="POST">'
+            f'<Say language="{tts_lang}">{xml_escape(opening)}</Say>'
+            "</Gather>"
+            f'<Say language="{tts_lang}">{xml_escape(no_reply)}</Say>'
+            "<Hangup/>"
+            "</Response>"
+        )
+
+    @staticmethod
+    def _parse_yes_no_signals(text: str, digits: str = "") -> dict[str, Optional[bool]]:
+        """Extract Ayushman, doctor, and bed confirmations from natural Hindi/English speech or DTMF."""
+        d = (digits or "").strip()
+        raw = re.sub(r"[।,.!?]+", " ", (text or "").lower())
+        raw = re.sub(r"\s+", " ", raw).strip()
+        tokens = set(raw.split())
+
+        neg_words = {
+            "no", "nope", "nahi", "nhi", "na", "not", "band", "closed", "full",
+            "unavailable", "busy", "नहीं", "नही", "बंद", "फुल", "नो", "नोट", "छुट्टी",
+        }
+        pos_words = {
+            "yes", "yeah", "yep", "ok", "okay", "sure", "haan", "ha", "han",
+            "hanji", "haanji", "accept", "accepted", "chalta", "chalega",
+            "available", "khali", "open", "ready", "hai", "hain", "confirmed",
+            "confirm", "mil", "jayega", "milega",
+            "हाँ", "हां", "जी", "हाँजी", "हांजी", "यस", "ओके", "ठीक",
+            "बिलकुल", "बिल्कुल", "जरूर", "ज़रूर", "अवेलेबल", "कन्फर्म",
+            "चलता", "स्वीकार", "खुला", "खुली", "खाली", "उपलब्ध", "तैयार",
+            "मिल", "जाएगा", "मिलेगा", "हो", "है", "हैं", "ऑन", "ड्यूटी", "ओपन",
+        }
+
+        has_neg = (
+            d == "2"
+            or any(
+                w in raw
+                for w in (
+                    "nahi", "not ", "no ", "नहीं", "नही", "बंद", "फुल",
+                    "खाली नहीं", "अवेलेबल नहीं", "उपलब्ध नहीं", "नहीं है", "नहीं हैं",
+                )
+            )
+            or bool(tokens & neg_words)
+        )
+        has_pos = (
+            d == "1"
+            or bool(tokens & pos_words)
+            or any(
+                p in raw
+                for p in (
+                    "chalta hai", "खाली है", "मिल जाएगा", "हो जाएगा",
+                    "अवेलेबल है", "ऑन ड्यूटी", "ओपन है", "जी हां", "जी हाँ",
+                )
+            )
+        )
+
+        # Detect slot-specific mentions
+        mentions_ayushman = any(k in raw for k in ("ayushman", "card", "pmjay", "pm-jay", "आयुष्मान", "कार्ड"))
+        mentions_open = any(k in raw for k in ("open", "khula", "khuli", "chalu", "खुला", "खुली", "चालू"))
+        mentions_doctor = any(k in raw for k in ("doctor", "specialist", "cardiologist", "surgeon", "physician", "dr", "डॉक्टर", "ड्यूटी"))
+        mentions_bed = any(k in raw for k in ("bed", "icu", "ward", "casualty", "बेड", "आईसीयू", "वार्ड"))
+
+        ayushman_sig: Optional[bool] = None
+        open_sig: Optional[bool] = None
+        doctor_sig: Optional[bool] = None
+        bed_sig: Optional[bool] = None
+
+        if mentions_ayushman:
+            if any(k in raw for k in ("ayushman nahi", "card nahi", "not accept", "आयुष्मान नहीं", "कार्ड नहीं", "nahi chalta", "नहीं चलता")):
+                ayushman_sig = False
+            elif has_pos and not has_neg:
+                ayushman_sig = True
+        if mentions_open:
+            if any(k in raw for k in ("band hai", "closed", "open nahi", "बंद है", "खुला नहीं")):
+                open_sig = False
+            elif has_pos:
+                open_sig = True
+        if mentions_doctor:
+            if any(k in raw for k in ("doctor nahi", "not available", "on leave", "डॉक्टर नहीं", "नहीं हैं")):
+                doctor_sig = False
+            elif has_pos or "on duty" in raw or "duty par" in raw:
+                doctor_sig = True
+        if mentions_bed:
+            if any(k in raw for k in ("bed nahi", "full", "khali nahi", "no bed", "बेड नहीं", "खाली नहीं", "फुल")):
+                bed_sig = False
+            elif has_pos and ("khali" in raw or "available" in raw or "hai" in raw or not has_neg):
+                bed_sig = True
+
+        return {
+            "generic_yes": True if (has_pos and not has_neg) else (False if has_neg else None),
+            "ayushman": ayushman_sig,
+            "ward_open": open_sig,
+            "doctor": doctor_sig,
+            "bed": bed_sig,
+        }
+
+    def process_twilio_desk_turn(
+        self, call_id: str, speech_result: str = "", digits: str = ""
+    ) -> str:
+        """Process hospital staff reply and return next human-like Hindi TwiML turn."""
+        session = self.active_twilio_calls.get(call_id)
+        if session is None:
+            return '<Response><Say language="hi-IN">Dhanyawad, session samapt ho chuka hai.</Say><Hangup/></Response>'
+
+        reply_text = (speech_result or "").strip() or (f"DTMF {digits}" if digits else "[no speech]")
+        session.dialogue_transcript.append({"speaker": session.hospital.hospital_name, "text": reply_text})
+
+        sig = self._parse_yes_no_signals(speech_result, digits)
+        if sig["ayushman"] is not None:
+            session.ayushman_accepted = sig["ayushman"]
+        if sig["ward_open"] is not None:
+            session.ward_open = sig["ward_open"]
+        if sig["doctor"] is not None:
+            session.doctor_available = sig["doctor"]
+        if sig["bed"] is not None:
+            session.bed_available = sig["bed"]
+
+        # Apply generic yes/no to the active question if slot-specific words weren't repeated
+        if session.current_question == "ayushman" and session.ayushman_accepted is None:
+            session.ayushman_accepted = sig["generic_yes"]
+        elif session.current_question == "doctor_and_bed":
+            if session.ward_open is None and sig["generic_yes"] is not None:
+                session.ward_open = sig["generic_yes"]
+            if session.doctor_available is None and sig["generic_yes"] is not None:
+                session.doctor_available = sig["generic_yes"]
+            if session.bed_available is None and sig["generic_yes"] is not None:
+                session.bed_available = sig["generic_yes"]
+
+        # Detect if hospital staff spoke English (including Devanagari ASR like 'हाउ कैन आई' / 'यस')
+        raw_sp = (speech_result or "").lower()
+        spoke_english = any(
+            k in raw_sp
+            for k in (
+                "how can", "help", "what", "which", "yes", "no ", "doctor", "bed", "available",
+                "हाउ", "कैन", "हेल्प", "यस", "ओके", "अवेलेबल", "कन्फर्म",
+            )
+        )
+        if spoke_english:
+            session.preferred_language = "en"
+        is_en = session.preferred_language == "en"
+        tts_lang = "en-IN" if is_en else "hi-IN"
+
+        # Reject & fail over if Ayushman card, doctor, or bed is declined
+        if session.ayushman_accepted is False:
+            reply = (
+                "Understood, thank you for letting us know. I will check the next PM-JAY hospital."
+                if is_en
+                else "Theek hai ji, batane ke liye dhanyawad. Main dusre Ayushman hospital se check karta hoon. Namaste."
+            )
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply})
+            session.final_outcome = "REJECTED_PMJAY_NOT_ACCEPTED"
+            session.final_reason_hindi = reply_text
+            session.done_event.set()
+            return f'<Response><Say language="{tts_lang}">{xml_escape(reply)}</Say><Hangup/></Response>'
+
+        if session.doctor_available is False:
+            reply = (
+                "Understood, since the specialist doctor is unavailable, I will check the next hospital. Thank you."
+                if is_en
+                else "Samajh gaya ji, doctor duty par nahi hone ke karan main dusre hospital se check karta hoon. Dhanyawad."
+            )
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply})
+            session.final_outcome = "REJECTED_SPECIALIST_DELAY"
+            session.final_reason_hindi = reply_text
+            session.done_event.set()
+            return f'<Response><Say language="{tts_lang}">{xml_escape(reply)}</Say><Hangup/></Response>'
+
+        if session.bed_available is False:
+            reply = (
+                "Thank you for confirming bed capacity is full. I will call the backup hospital now."
+                if is_en
+                else "Theek hai ji, bed full hone ki jaankari ke liye dhanyawad. Main backup hospital ko call karta hoon. Namaste."
+            )
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply})
+            session.final_outcome = "REJECTED_CAPACITY_FULL"
+            session.final_reason_hindi = reply_text
+            session.done_event.set()
+            return f'<Response><Say language="{tts_lang}">{xml_escape(reply)}</Say><Hangup/></Response>'
+
+        bed_label = self._bed_label(session.required_bed_type)
+        # Confirmed all checks -> lock bed!
+        if session.ayushman_accepted is True and session.doctor_available is True and session.bed_available is True:
+            reply = (
+                f"Thank you very much! Please keep {bed_label} and the {session.hospital.specialist_role} "
+                f"ready. The patient is on the way and we are sending the PM-JAY pre-authorization token now. Goodbye."
+                if is_en
+                else f"Bahut dhanyawad ji! Kripya {bed_label} aur {session.hospital.specialist_role} "
+                f"ready rakhein, patient abhi aa rahe hain aur hum PM-JAY pre-auth token bhej rahe hain. Namaste."
+            )
+            session.dialogue_transcript.append({"speaker": "AyushSync", "text": reply})
+            session.final_outcome = "CONFIRMED_AVAILABLE"
+            session.final_reason_hindi = reply_text
+            session.done_event.set()
+            return f'<Response><Say language="{tts_lang}">{xml_escape(reply)}</Say><Hangup/></Response>'
+
+        # Ask next natural follow-up question (handling staff questions like "How can I help?")
+        turn_url = xml_escape(
+            f"{session.public_base_url}/api/v1/telephony/twilio/turn?call_id={quote(session.call_id)}"
+        )
+        asks_details = any(
+            k in raw_sp
+            for k in ("how can", "what", "kya chahiye", "problem", "issue", "हाउ", "कैन", "क्या", "कौन")
+        )
+        spoken_issue = self._clean_complaint_for_speech(session.chief_complaint)
+
+        if session.ayushman_accepted is None:
+            is_greeting = any(w in raw_sp for w in ("hello", "हेलो", "boliye", "बोलिए"))
+            if is_en:
+                follow_up = (
+                    f"We have an emergency patient with {spoken_issue} needing a {session.hospital.specialist_role} and {bed_label}. "
+                    f"Please confirm if you accept Ayushman Bharat PM-JAY card right now? Say yes or no."
+                    if (asks_details or is_greeting)
+                    else "Sorry, could you please confirm if Ayushman Bharat PM-JAY card is accepted at your hospital right now? Say yes or no."
+                )
+            else:
+                follow_up = (
+                    f"Jee, hamare paas {spoken_issue} ke emergency patient hain aur {bed_label} chahiye. "
+                    "Kripya batayein kya aapke hospital mein Ayushman Bharat PM-JAY card accept ho raha hai? Haan ya na bolein."
+                    if (asks_details or is_greeting)
+                    else "Kshama karein, aawaz saaf nahi aayi. Kripya batayein kya aapke hospital mein "
+                    "Ayushman Bharat PM-JAY card abhi accept ho raha hai? Haan ya na bolein."
+                )
+            session.current_question = "ayushman"
+        else:
+            session.current_question = "doctor_and_bed"
+            if is_en:
+                prefix = (
+                    f"We need {bed_label} for a patient with {spoken_issue}. "
+                    if asks_details
+                    else "Great, thank you! "
+                )
+                follow_up = (
+                    f"{prefix}Please confirm: is your emergency ward open right now, is the "
+                    f"{session.hospital.specialist_role} on duty, and is {bed_label} available?"
+                )
+            else:
+                follow_up = (
+                    f"Bahut badhiya, dhanyawad! Ab kripya confirm karein kya emergency ward open hai, "
+                    f"{session.hospital.specialist_role} duty par hain, aur {bed_label} turant mil jayega?"
+                )
+
+        no_reply = (
+            "No response received. Checking the next hospital now."
+            if is_en
+            else "Koi jawab nahi mila, main agle hospital se check karta hoon. Namaste."
+        )
+        session.dialogue_transcript.append({"speaker": "AyushSync", "text": follow_up})
+        return (
+            "<Response>"
+            f'<Gather input="speech dtmf" language="{tts_lang}" speechTimeout="auto" numDigits="1" action="{turn_url}" method="POST">'
+            f'<Say language="{tts_lang}">{xml_escape(follow_up)}</Say>'
+            "</Gather>"
+            f'<Say language="{tts_lang}">{xml_escape(no_reply)}</Say>'
+            "<Hangup/>"
+            "</Response>"
+        )
+
+    def handle_twilio_status_callback(self, call_id: str, call_status: str) -> None:
+        session = self.active_twilio_calls.get(call_id)
+        if session is None or session.done_event.is_set():
+            return
+        st = (call_status or "").strip().lower()
+        if st in {"busy", "no-answer", "failed", "canceled"}:
+            session.final_outcome = "TIMEOUT_NO_ANSWER" if st == "no-answer" else "REJECTED_CAPACITY_FULL"
+            session.final_reason_hindi = f"Twilio call status={st}"
+            session.done_event.set()
+        elif st == "completed" and session.final_outcome is None:
+            session.final_outcome = "REJECTED_CAPACITY_FULL"
+            session.final_reason_hindi = "Call ended before confirmation was completed."
+            session.done_event.set()
+
+    async def _place_twilio_call(
+        self,
+        hospital: RankedHospital,
+        target_phone: str,
+        script_hindi: str,
+        chief_complaint: str = "Emergency",
+        required_bed_type: str = "icu_ventilator",
+        origin_landmark: str = "Varanasi_Cantt_Station",
+        preferred_language: str = "hinglish",
+    ) -> dict[str, Any]:
+        """Place a real outbound voice call via Twilio Programmable Voice REST API."""
+        base_url = f"https://api.twilio.com/2010-04-01/Accounts/{self.twilio_account_sid}"
+        ring_timeout = max(5, min(25, int(self.timeout_seconds)))
+
+        client_kwargs: dict[str, Any] = {
+            "auth": (self.twilio_account_sid, self.twilio_auth_token),
+            "timeout": min(10.0, max(3.0, self.timeout_seconds)),
+        }
+        if self._http_transport is not None:
+            client_kwargs["transport"] = self._http_transport
+
+        active_public_url = (
+            self.public_base_url or os.getenv("PUBLIC_BASE_URL", "")
+        ).strip().rstrip("/")
+        use_two_way = bool(active_public_url)
+        call_id = uuid.uuid4().hex[:12]
+        call_session: Optional[TwilioCallSession] = None
+
+        form_data: dict[str, str] = {
+            "To": target_phone,
+            "From": self.twilio_from_number,
+            "Timeout": str(ring_timeout),
+        }
+
+        if use_two_way:
+            call_session = TwilioCallSession(
+                call_id=call_id,
+                hospital=hospital,
+                chief_complaint=chief_complaint,
+                required_bed_type=required_bed_type,
+                origin_landmark=origin_landmark,
+                public_base_url=active_public_url,
+                preferred_language=preferred_language,
+            )
+            self.active_twilio_calls[call_id] = call_session
+            form_data["Url"] = f"{active_public_url}/api/v1/telephony/twilio/voice?call_id={call_id}"
+            form_data["Method"] = "POST"
+            form_data["StatusCallback"] = f"{active_public_url}/api/v1/telephony/twilio/status?call_id={call_id}"
+            form_data["StatusCallbackMethod"] = "POST"
+        else:
+            form_data["Twiml"] = self.build_twilio_twiml(script_hindi)
+
+        async with httpx.AsyncClient(**client_kwargs) as client:
+            create_resp = await client.post(f"{base_url}/Calls.json", data=form_data)
+            if create_resp.status_code >= 400:
+                self.active_twilio_calls.pop(call_id, None)
+                return {
+                    "parsed_outcome": "REJECTED_CAPACITY_FULL",
+                    "rmo_response_text_hindi": f"Twilio call error ({create_resp.status_code}): {create_resp.text[:200]}",
+                    "confirmation_token": None,
+                }
+
+            call_data = create_resp.json()
+            call_sid = call_data.get("sid", "")
+            status = str(call_data.get("status", "queued")).lower()
+            if call_session is not None:
+                call_session.call_sid = call_sid
+
+            if use_two_way and call_session is not None:
+                try:
+                    await asyncio.wait_for(
+                        call_session.done_event.wait(),
+                        timeout=max(self.timeout_seconds, 90.0),
+                    )
+                except asyncio.TimeoutError:
+                    self.active_twilio_calls.pop(call_id, None)
+                    return {
+                        "parsed_outcome": "TIMEOUT_NO_ANSWER",
+                        "rmo_response_text_hindi": "Interactive hospital call timed out before confirmation.",
+                        "confirmation_token": None,
+                        "dialogue_transcript": call_session.dialogue_transcript,
+                    }
+                finally:
+                    self.active_twilio_calls.pop(call_id, None)
+
+                outcome = call_session.final_outcome or "REJECTED_CAPACITY_FULL"
+                short_sid = call_sid[-6:] if call_sid else hospital.hospital_id[-4:]
+                return {
+                    "parsed_outcome": outcome,
+                    "rmo_response_text_hindi": call_session.final_reason_hindi or f"Call outcome={outcome}",
+                    "confirmation_token": f"TWL-{short_sid}-LOCK" if outcome == "CONFIRMED_AVAILABLE" else None,
+                    "dialogue_transcript": call_session.dialogue_transcript,
+                }
+
+            # Fallback one-way TwiML mode when PUBLIC_BASE_URL is not configured
+            terminal_fail = {"busy", "no-answer", "failed", "canceled"}
+            while status not in {"completed"} | terminal_fail:
+                await asyncio.sleep(1.5)
+                poll_resp = await client.get(f"{base_url}/Calls/{call_sid}.json")
+                if poll_resp.status_code >= 400:
+                    break
+                status = str(poll_resp.json().get("status", status)).lower()
+
+            if status in terminal_fail:
+                outcome = "TIMEOUT_NO_ANSWER" if status == "no-answer" else "REJECTED_CAPACITY_FULL"
+                return {
+                    "parsed_outcome": outcome,
+                    "rmo_response_text_hindi": f"Twilio call status={status} (CallSid={call_sid})",
+                    "confirmation_token": None,
+                    "dialogue_transcript": [{"speaker": "AyushSync", "text": script_hindi}],
+                }
+
+            short_sid = call_sid[-6:] if call_sid else hospital.hospital_id[-4:]
+            return {
+                "parsed_outcome": "CONFIRMED_AVAILABLE",
+                "rmo_response_text_hindi": (
+                    f"Twilio real call completed to {target_phone} (CallSid={call_sid}). "
+                    "Set PUBLIC_BASE_URL (Cloud Run or ngrok) to enable live 2-way speech confirmation."
+                ),
+                "confirmation_token": f"TWL-{short_sid}-LOCK",
+                "dialogue_transcript": [{"speaker": "AyushSync", "text": script_hindi}],
+            }
 
     @staticmethod
     def build_readback_prompt(
-        hospital: RankedHospital, required_bed_type: str = "icu_ventilator"
+        hospital: RankedHospital,
+        required_bed_type: str = "icu_ventilator",
+        response_language: str = "hinglish",
     ) -> str:
         bed_label = {
             "icu_ventilator": "ICU ventilator bed",
             "hdu_oxygen": "HDU oxygen bed",
             "casualty_triage": "emergency casualty bed",
         }.get(required_bed_type, "emergency bed")
+        if response_language == "en":
+            open_note = "open 24x7 for emergencies" if hospital.is_open_24x7 else "currently open"
+            return (
+                f"I am checking {hospital.hospital_name} ({open_note}, Ayushman PM-JAY empanelled), "
+                f"where {hospital.specialist_role} ({hospital.doctor_status}) is on duty and drive time is about "
+                f"{hospital.eta_minutes} minutes ({hospital.distance_km} km). "
+                f"Should I call the hospital desk now to confirm Ayushman card acceptance, doctor availability, and reserve 1 {bed_label}?"
+            )
+        open_note = "24x7 emergency open hai" if hospital.is_open_24x7 else "abhi open hai"
         return (
-            f"Main {hospital.hospital_name} check kar raha hoon jahan "
-            f"{hospital.specialist_role} on duty hain aur lagbhag {hospital.eta_minutes} minute "
-            f"ka rasta hai. Kya main desk ko call karke {bed_label} confirm karoon?"
+            f"Main {hospital.hospital_name} check kar raha hoon ({open_note}, Ayushman PM-JAY empanelled) "
+            f"jahan {hospital.specialist_role} ({hospital.doctor_status}) duty par hain aur "
+            f"lagbhag {hospital.eta_minutes} minute ({hospital.distance_km} km) ka rasta hai. "
+            f"Kya main desk ko call karke Ayushman card acceptance, doctor aur {bed_label} confirm karoon?"
         )
 
     @staticmethod
@@ -93,8 +611,10 @@ class Agent3OutboundDesk:
         }.get(required_bed_type, "1 emergency bed")
         return (
             f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. "
-            f"{origin_landmark} se acute {chief_complaint} patient transit mein hain. "
-            f"Kripya {bed_label} aur on-duty {hospital.specialist_role} ki availability confirm karein."
+            f"Hamare paas {origin_landmark.replace('_', ' ')} se ek emergency patient hain "
+            f"jinhe {chief_complaint} ki dikkat hai. Sabse pehle batayein kya aapke hospital mein "
+            f"Ayushman Bharat card accept ho raha hai, aur kya on-duty {hospital.specialist_role} "
+            f"va {bed_label} abhi available hain?"
         )
 
     async def _default_call_executor(
@@ -103,40 +623,94 @@ class Agent3OutboundDesk:
         script_hindi: str,
         required_bed_type: str,
         simulated_outcomes: Optional[dict[str, str]] = None,
+        chief_complaint: str = "Emergency",
+        origin_landmark: str = "Varanasi_Cantt_Station",
+        preferred_language: str = "hinglish",
     ) -> dict[str, Any]:
-        """Place live Exotel/Twilio webhook call if configured, else evaluate grounded simulation."""
-        if self.telephony_webhook_url:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                resp = await client.post(
-                    self.telephony_webhook_url,
-                    json={
-                        "hospital_id": hospital.hospital_id,
-                        "to_phone": hospital.casualty_desk_phone,
-                        "sip_endpoint": hospital.sip_endpoint,
-                        "script_hindi": script_hindi,
-                        "required_bed_type": required_bed_type,
-                    },
-                )
-                return resp.json()
+        """Place live Twilio/webhook call if configured, else evaluate grounded simulation."""
+        target_phone = self.resolve_target_phone(hospital)
 
-        # Check injected override outcomes for deterministic failover tests
+        # Check injected override outcomes first for deterministic failover tests/demos
         if simulated_outcomes and hospital.hospital_id in simulated_outcomes:
             outcome = simulated_outcomes[hospital.hospital_id]
             if outcome == "TIMEOUT_NO_ANSWER":
                 await asyncio.sleep(self.timeout_seconds + 0.05)
+            bed_lbl = self._bed_label(required_bed_type)
+            dialogue = [
+                {
+                    "speaker": "AyushSync",
+                    "text": (
+                        f"Namaste, main AyushSync PM-JAY emergency desk se bol raha hoon. Patient ko {chief_complaint} hai — "
+                        f"kya aapke yahan abhi Ayushman Bharat card accept ho raha hai?"
+                    ),
+                },
+                {
+                    "speaker": hospital.hospital_name,
+                    "text": (
+                        "Haan ji, Ayushman PM-JAY card accept hota hai."
+                        if outcome == "CONFIRMED_AVAILABLE"
+                        else "Haan, card chalta hai."
+                    ),
+                },
+                {
+                    "speaker": "AyushSync",
+                    "text": (
+                        f"Dhanyawad! Kya emergency ward abhi open hai, {hospital.specialist_role} duty par hain, "
+                        f"aur {bed_lbl} mil jayega?"
+                    ),
+                },
+                {
+                    "speaker": hospital.hospital_name,
+                    "text": (
+                        f"Haan, emergency 24x7 open hai, {hospital.specialist_role} on duty hain aur {bed_lbl} lock kar diya hai."
+                        if outcome == "CONFIRMED_AVAILABLE"
+                        else (
+                            "[No Answer / Ring Timeout — Hospital desk did not pick up]"
+                            if outcome == "TIMEOUT_NO_ANSWER"
+                            else "Abhi casualty aur ICU beds full chal rahe hain, bed khali nahi hai."
+                        )
+                    ),
+                },
+            ]
             return {
                 "parsed_outcome": outcome,
                 "rmo_response_text_hindi": (
                     "Casualty full chal rahi hai, bed khali nahi hai."
                     if outcome.startswith("REJECTED")
-                    else "Haan, casualty bed aur specialist doctor on duty available hain, reserve kar diya hai."
+                    else "Haan, Ayushman card accept hota hai, specialist doctor on duty hain aur bed reserve kar diya hai."
                 ),
                 "confirmation_token": (
                     f"{hospital.hospital_id[-4:]}-EMG-LOCK-8841"
                     if outcome == "CONFIRMED_AVAILABLE"
                     else None
                 ),
+                "dialogue_transcript": dialogue,
             }
+
+        if self.is_twilio_configured:
+            return await self._place_twilio_call(
+                hospital=hospital,
+                target_phone=target_phone,
+                script_hindi=script_hindi,
+                chief_complaint=chief_complaint,
+                required_bed_type=required_bed_type,
+                origin_landmark=origin_landmark,
+                preferred_language=preferred_language,
+            )
+
+        if self.telephony_webhook_url:
+            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                resp = await client.post(
+                    self.telephony_webhook_url,
+                    json={
+                        "hospital_id": hospital.hospital_id,
+                        "to_phone": target_phone,
+                        "sip_endpoint": hospital.sip_endpoint,
+                        "script_hindi": script_hindi,
+                        "required_bed_type": required_bed_type,
+                    },
+                )
+                return resp.json()
 
         # Look up grounded simulation matrix from Firestore telephony_registry
         sims = await self.firestore.get_telephony_simulations()
@@ -166,6 +740,7 @@ class Agent3OutboundDesk:
         origin_landmark: str = "Varanasi_Cantt_Station",
         simulated_outcomes: Optional[dict[str, str]] = None,
         call_executor: Optional[CallSimulator] = None,
+        preferred_language: str = "hinglish",
     ) -> DeskVerificationResult:
         """Dial ranked hospitals sequentially with 25s timeout and automatic failover."""
         t_cycle_start = time.perf_counter_ns()
@@ -175,21 +750,32 @@ class Agent3OutboundDesk:
             script_hindi = self.build_desk_verification_script(
                 hospital, chief_complaint, required_bed_type, origin_landmark
             )
+            target_phone = self.resolve_target_phone(hospital)
             t_call_start = time.perf_counter_ns()
             has_next = idx + 1 < len(ranked_hospitals)
 
+            has_live_webhook = bool(
+                (self.public_base_url or os.getenv("PUBLIC_BASE_URL", "")).strip()
+            )
+            wait_limit = max(self.timeout_seconds, 90.0) if (self.is_twilio_configured and has_live_webhook) else self.timeout_seconds
             try:
                 if call_executor is not None:
                     raw_res = await asyncio.wait_for(
                         call_executor(hospital, script_hindi, required_bed_type),
-                        timeout=self.timeout_seconds,
+                        timeout=wait_limit,
                     )
                 else:
                     raw_res = await asyncio.wait_for(
                         self._default_call_executor(
-                            hospital, script_hindi, required_bed_type, simulated_outcomes
+                            hospital,
+                            script_hindi,
+                            required_bed_type,
+                            simulated_outcomes,
+                            chief_complaint=chief_complaint,
+                            origin_landmark=origin_landmark,
+                            preferred_language=preferred_language,
                         ),
-                        timeout=self.timeout_seconds,
+                        timeout=wait_limit,
                     )
             except asyncio.TimeoutError:
                 elapsed_ms = (time.perf_counter_ns() - t_call_start) / 1_000_000.0
@@ -205,7 +791,7 @@ class Agent3OutboundDesk:
                     DeskCallAttempt(
                         hospital_id=hospital.hospital_id,
                         hospital_name=hospital.hospital_name,
-                        target_phone=hospital.casualty_desk_phone,
+                        target_phone=target_phone,
                         sip_endpoint=hospital.sip_endpoint,
                         script_spoken_hindi=script_hindi,
                         rmo_response_text="[No Answer / Busy Tone > timeout]",
@@ -221,13 +807,14 @@ class Agent3OutboundDesk:
             outcome = str(raw_res.get("parsed_outcome", "CONFIRMED_AVAILABLE"))
             token = raw_res.get("confirmation_token")
             rmo_text = str(raw_res.get("rmo_response_text_hindi", ""))
+            dialogue = list(raw_res.get("dialogue_transcript") or [])
 
             if outcome == "CONFIRMED_AVAILABLE":
                 attempts.append(
                     DeskCallAttempt(
                         hospital_id=hospital.hospital_id,
                         hospital_name=hospital.hospital_name,
-                        target_phone=hospital.casualty_desk_phone,
+                        target_phone=target_phone,
                         sip_endpoint=hospital.sip_endpoint,
                         script_spoken_hindi=script_hindi,
                         rmo_response_text=rmo_text,
@@ -235,6 +822,7 @@ class Agent3OutboundDesk:
                         confirmation_token=token,
                         elapsed_ms=round(elapsed_ms, 2),
                         failover_triggered=False,
+                        dialogue_transcript=dialogue,
                     )
                 )
                 total_ms = (time.perf_counter_ns() - t_cycle_start) / 1_000_000.0
@@ -251,7 +839,7 @@ class Agent3OutboundDesk:
                 DeskCallAttempt(
                     hospital_id=hospital.hospital_id,
                     hospital_name=hospital.hospital_name,
-                    target_phone=hospital.casualty_desk_phone,
+                    target_phone=target_phone,
                     sip_endpoint=hospital.sip_endpoint,
                     script_spoken_hindi=script_hindi,
                     rmo_response_text=rmo_text,
@@ -259,6 +847,7 @@ class Agent3OutboundDesk:
                     confirmation_token=None,
                     elapsed_ms=round(elapsed_ms, 2),
                     failover_triggered=has_next,
+                    dialogue_transcript=dialogue,
                 )
             )
 

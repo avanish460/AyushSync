@@ -6,6 +6,7 @@ import asyncio
 import base64
 import collections
 import json
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -18,6 +19,7 @@ from src.audio_edge.vad_bargein import VADBargeInDetector
 from src.live_orchestrator.gemini_live_client import GeminiLiveClient
 from src.live_orchestrator.latency_tracker import LatencyTracker
 from src.services.firestore_service import FirestoreService
+from src.services.language_utils import detect_user_language
 
 
 class JitterBuffer:
@@ -62,10 +64,62 @@ class VoiceSession:
     agent_playing: bool = False
     barge_in_count: int = 0
     last_barge_in_cutoff_ms: Optional[float] = None
+    caller_coordinates: Optional[dict[str, float]] = None
+    pending_triage: Optional[dict[str, Any]] = None
+    conversation_history: list[dict[str, str]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.vad = VADBargeInDetector(session_id=self.session_id)
         self.latency_tracker = LatencyTracker(session_id=self.session_id)
+
+
+_CLINICAL_OR_OVERRIDE_HINTS = (
+    "dard", "pain", "khoon", "bleed", "accident", "behosh", "chot", "bukhar",
+    "saans", "jal ", "jhatke", "seizure", "fracture", "bhu", "cantt", "lanka",
+    "godowlia", "sarnath", "ramnagar", "babatpur", "hospital", "अस्पताल", "दर्द",
+    "खून", "बेहोश", "एक्सीडेंट",
+)
+
+_CONFIRM_PHRASES = (
+    "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed",
+    "proceed", "go ahead", "do it", "book it", "call them", "call karo",
+    "call kar do", "kar do", "karo", "book karo", "book kar do", "haan",
+    "haanji", "hanji", "haan ji", "ha ji", "theek hai", "thik hai", "bhej do",
+    "हाँ", "हां", "जी हाँ", "जी हां", "जी", "ठीक है", "कॉल करो", "कॉल कर दो",
+    "बुक करो", "बुक कर दो", "कर दो", "कंफर्म",
+)
+
+_CANCEL_PHRASES = (
+    "no", "nope", "nahi", "mat karo", "cancel", "abort", "stop", "don't", "dont",
+    "नहीं", "मत करो", "कैंसिल", "बंद करो", "रद्द",
+)
+
+
+def classify_confirmation_utterance(text: str) -> Optional[str]:
+    """Classify a spoken/typed reply while awaiting SPOKEN_CONFIRMATION.
+
+    Returns 'confirm', 'cancel', or None if the utterance introduces new clinical context.
+    """
+    cleaned = re.sub(r"[।,.!?]+", " ", (text or "").strip().lower())
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if not cleaned:
+        return None
+    if any(hint in cleaned for hint in _CLINICAL_OR_OVERRIDE_HINTS):
+        return None
+    tokens = set(cleaned.split())
+    for phrase in _CANCEL_PHRASES:
+        if " " in phrase:
+            if phrase in cleaned:
+                return "cancel"
+        elif phrase in tokens:
+            return "cancel"
+    for phrase in _CONFIRM_PHRASES:
+        if " " in phrase:
+            if phrase in cleaned:
+                return "confirm"
+        elif phrase in tokens or cleaned == "ha":
+            return "confirm"
+    return None
 
 
 class SessionManager:
@@ -76,11 +130,15 @@ class SessionManager:
         firestore_service: Optional[FirestoreService] = None,
         orchestrator_callback: Optional[Any] = None,
         tool_handler: Optional[Any] = None,
+        conversational_brain: Optional[Any] = None,
     ) -> None:
         self.firestore = firestore_service or FirestoreService()
         self.orchestrator_callback = orchestrator_callback
         self.tool_handler = tool_handler
+        self.conversational_brain = conversational_brain
         self.sessions: dict[str, VoiceSession] = {}
+        self.latest_results: dict[str, dict[str, Any]] = {}
+        self.in_flight_calls: set[str] = set()
 
     async def create_session(
         self,
@@ -222,6 +280,198 @@ class SessionManager:
                     session.vad.set_agent_playing(False)
 
         egress_task = asyncio.create_task(_egress_pump())
+        background_turn_tasks: set[asyncio.Task[Any]] = set()
+
+        async def _execute_utterance_turn(data: dict[str, Any]) -> None:
+            utterance_text = data["text"]
+            confirmed_flag = bool(data.get("user_confirmed_outbound", False))
+            pending = session.pending_triage
+            req_lang = data.get("preferred_language")
+
+            if pending and not confirmed_flag:
+                intent = classify_confirmation_utterance(utterance_text)
+                if intent == "confirm":
+                    confirmed_flag = True
+                    utterance_text = pending["transcript"]
+                    req_lang = req_lang or pending.get("preferred_language")
+                elif intent == "cancel":
+                    session.pending_triage = None
+                    cancel_lang = detect_user_language(utterance_text, req_lang)
+                    cancel_msg = (
+                        "Understood, I have cancelled the hospital call. You can share new symptoms or pick another hospital."
+                        if cancel_lang == "en"
+                        else "Theek hai, maine hospital desk call cancel kar diya hai. "
+                        "Aap naye lakshan ya dusra hospital bata sakte hain."
+                    )
+                    cancel_res = {
+                        "session_id": session.session_id,
+                        "current_state": "CONFIRMATION_CANCELLED",
+                        "state_trace": ["SPOKEN_CONFIRMATION", "CONFIRMATION_CANCELLED"],
+                        "response_language": cancel_lang,
+                        "final_voice_response_hindi": cancel_msg,
+                        "ranked_hospitals": [],
+                    }
+                    self.latest_results[session.session_id] = cancel_res
+                    try:
+                        await websocket.send_json(
+                            {
+                                "type": "triage_response",
+                                "latency": None,
+                                "result": cancel_res,
+                            }
+                        )
+                    except Exception:
+                        pass
+                    return
+
+            effective_origin = (
+                pending["origin_landmark"]
+                if (pending and confirmed_flag and utterance_text == pending["transcript"])
+                else data.get("origin_landmark", session.origin_landmark)
+            )
+            effective_abha = (
+                pending["abha_or_beneficiary_id"]
+                if (pending and confirmed_flag and data.get("abha_or_beneficiary_id") is None)
+                else data.get("abha_or_beneficiary_id")
+            )
+            effective_shift = (
+                pending["current_shift"]
+                if (pending and confirmed_flag and data.get("current_shift") is None)
+                else data.get("current_shift")
+            )
+            effective_prior = data.get("prior_specialty_code") or (
+                pending.get("prior_specialty_code") if pending else None
+            )
+            effective_lang = req_lang or (
+                pending.get("preferred_language") if (pending and confirmed_flag) else None
+            )
+            if "caller_coordinates" in data:
+                raw_coords = data.get("caller_coordinates")
+                session.caller_coordinates = (
+                    {
+                        "latitude": float(raw_coords["latitude"]),
+                        "longitude": float(raw_coords["longitude"]),
+                    }
+                    if isinstance(raw_coords, dict)
+                    and "latitude" in raw_coords
+                    and "longitude" in raw_coords
+                    else None
+                )
+            effective_coords = (
+                pending.get("caller_coordinates")
+                if (pending and confirmed_flag and "caller_coordinates" not in data)
+                else session.caller_coordinates
+            )
+
+            hb_task: Optional[asyncio.Task[Any]] = None
+            if confirmed_flag:
+                self.in_flight_calls.add(session.session_id)
+                call_lang = detect_user_language(utterance_text, effective_lang)
+                status_msg = (
+                    "Calling the hospital desk now to confirm Ayushman card, open ward, doctor on duty, and bed availability. Please stay connected."
+                    if call_lang == "en"
+                    else "Hospital desk ko call kar raha hoon — Ayushman card, doctor aur bed confirm hone tak line par rahein."
+                )
+                try:
+                    await websocket.send_json(
+                        {
+                            "type": "call_status",
+                            "status": "in_progress",
+                            "response_language": call_lang,
+                            "message": status_msg,
+                        }
+                    )
+                except Exception:
+                    pass
+
+                async def _ws_heartbeat() -> None:
+                    while True:
+                        await asyncio.sleep(8.0)
+                        try:
+                            await websocket.send_json({"type": "heartbeat", "status": "calling_hospital"})
+                        except Exception:
+                            break
+
+                hb_task = asyncio.create_task(_ws_heartbeat())
+
+            try:
+                if (
+                    self.conversational_brain is not None
+                    and not (pending and confirmed_flag)
+                ):
+                    result = await self.conversational_brain.handle_turn(
+                        session_id=session.session_id,
+                        user_text=utterance_text,
+                        history=session.conversation_history,
+                        origin_landmark=effective_origin,
+                        caller_phone=data.get("caller_phone", session.caller_phone),
+                        user_confirmed_outbound=confirmed_flag,
+                        abha_or_beneficiary_id=effective_abha,
+                        prior_specialty_code=effective_prior,
+                        current_shift=effective_shift,
+                        simulated_desk_outcomes=data.get("simulated_desk_outcomes"),
+                        caller_coordinates=effective_coords,
+                        preferred_language=effective_lang,
+                    )
+                else:
+                    result = await self.orchestrator_callback(
+                        session_id=session.session_id,
+                        transcript=utterance_text,
+                        origin_landmark=effective_origin,
+                        caller_phone=data.get("caller_phone", session.caller_phone),
+                        user_confirmed_outbound=confirmed_flag,
+                        abha_or_beneficiary_id=effective_abha,
+                        prior_specialty_code=effective_prior,
+                        current_shift=effective_shift,
+                        simulated_desk_outcomes=data.get("simulated_desk_outcomes"),
+                        caller_coordinates=effective_coords,
+                        preferred_language=effective_lang,
+                    )
+            finally:
+                self.in_flight_calls.discard(session.session_id)
+                if hb_task is not None:
+                    hb_task.cancel()
+
+            session.conversation_history.append({"role": "user", "text": utterance_text})
+            session.conversation_history.append(
+                {
+                    "role": "assistant",
+                    "text": result.get("final_voice_response_hindi", ""),
+                }
+            )
+            if len(session.conversation_history) > 20:
+                session.conversation_history = session.conversation_history[-20:]
+
+            if (
+                result.get("current_state") == "SPOKEN_CONFIRMATION"
+                and result.get("ranked_hospitals")
+            ):
+                top_code = (result.get("triage_assessment") or {}).get("specialty_code")
+                session.pending_triage = {
+                    "transcript": utterance_text,
+                    "origin_landmark": result.get("origin_landmark", effective_origin),
+                    "abha_or_beneficiary_id": effective_abha,
+                    "current_shift": effective_shift,
+                    "prior_specialty_code": top_code or effective_prior,
+                    "caller_coordinates": effective_coords,
+                    "preferred_language": result.get("response_language") or effective_lang,
+                }
+            else:
+                session.pending_triage = None
+
+            self.latest_results[session.session_id] = result
+            metrics = session.latency_tracker.mark_first_audio_byte()
+            try:
+                await websocket.send_json(
+                    {
+                        "type": "triage_response",
+                        "latency": metrics.to_dict() if metrics else None,
+                        "result": result,
+                    }
+                )
+            except Exception:
+                pass
+
         try:
             while True:
                 message = await websocket.receive()
@@ -238,7 +488,9 @@ class SessionManager:
                         or data.get("action") == "barge_in"
                         or data.get("is_interruption") is True
                     )
-                    if is_barge_in:
+                    if data.get("type") == "ping":
+                        await websocket.send_json({"type": "pong"})
+                    elif is_barge_in:
                         ack = await self.handle_barge_in(
                             session, client_timestamp_ms=data.get("timestamp_ms")
                         )
@@ -248,30 +500,31 @@ class SessionManager:
                         info = await self.ingest_audio_bytes(session, pcm)
                         if info["barge_in_ack"] is not None:
                             await websocket.send_json(info["barge_in_ack"])
+                    elif data.get("type") == "location_update":
+                        coords = data.get("coordinates")
+                        session.caller_coordinates = (
+                            {
+                                "latitude": float(coords["latitude"]),
+                                "longitude": float(coords["longitude"]),
+                            }
+                            if isinstance(coords, dict)
+                            and "latitude" in coords
+                            and "longitude" in coords
+                            else None
+                        )
+                        await websocket.send_json(
+                            {
+                                "type": "location_ack",
+                                "coordinates": session.caller_coordinates,
+                            }
+                        )
                     elif data.get("type") == "text_utterance" and data.get("text"):
                         session.latency_tracker.start_turn()
                         session.latency_tracker.mark_utterance_end()
                         if self.orchestrator_callback is not None:
-                            result = await self.orchestrator_callback(
-                                session_id=session.session_id,
-                                transcript=data["text"],
-                                origin_landmark=data.get(
-                                    "origin_landmark", session.origin_landmark
-                                ),
-                                caller_phone=data.get("caller_phone", session.caller_phone),
-                                user_confirmed_outbound=bool(
-                                    data.get("user_confirmed_outbound", False)
-                                ),
-                                abha_or_beneficiary_id=data.get("abha_or_beneficiary_id"),
-                            )
-                            metrics = session.latency_tracker.mark_first_audio_byte()
-                            await websocket.send_json(
-                                {
-                                    "type": "triage_response",
-                                    "latency": metrics.to_dict() if metrics else None,
-                                    "result": result,
-                                }
-                            )
+                            task = asyncio.create_task(_execute_utterance_turn(data))
+                            background_turn_tasks.add(task)
+                            task.add_done_callback(background_turn_tasks.discard)
                         else:
                             await session.gemini_client.send_text_turn(data["text"])
         except WebSocketDisconnect:

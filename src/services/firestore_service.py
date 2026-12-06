@@ -137,6 +137,27 @@ class FirestoreService:
 
         return await asyncio.to_thread(_fetch)
 
+    async def list_hospitals(self, active_only: bool = True) -> list[dict[str, Any]]:
+        """List all registered hospitals (sorted by tier_rating descending)."""
+        if self._use_local:
+            results = [
+                copy.deepcopy(h)
+                for h in self._store.get("hospitals", {}).values()
+                if not active_only or h.get("is_active", True)
+            ]
+            results.sort(key=lambda x: x.get("tier_rating", 0.0), reverse=True)
+            return results
+
+        def _query() -> list[dict[str, Any]]:
+            ref = self._client.collection("hospitals")
+            if active_only:
+                ref = ref.where("is_active", "==", True)
+            return [d.to_dict() for d in ref.stream()]
+
+        docs = await asyncio.to_thread(_query)
+        docs.sort(key=lambda x: x.get("tier_rating", 0.0), reverse=True)
+        return docs
+
     async def query_hospitals_by_specialty(
         self, specialty_code: str, active_only: bool = True
     ) -> list[dict[str, Any]]:
@@ -164,7 +185,7 @@ class FirestoreService:
     async def query_duty_roster(
         self,
         hospital_id: str,
-        specialty_code: str,
+        specialty_code: Optional[str] = None,
         shift_window: str = "night_20_08",
     ) -> list[dict[str, Any]]:
         if self._use_local:
@@ -172,7 +193,7 @@ class FirestoreService:
             for r in self._store.get("duty_rosters", {}).values():
                 if (
                     r.get("hospital_id") == hospital_id
-                    and r.get("specialty_code") == specialty_code
+                    and (specialty_code is None or r.get("specialty_code") == specialty_code)
                     and r.get("shift_window") == shift_window
                     and r.get("availability_status") == "on_duty"
                 ):
@@ -183,10 +204,11 @@ class FirestoreService:
             ref = (
                 self._client.collection("duty_rosters")
                 .where("hospital_id", "==", hospital_id)
-                .where("specialty_code", "==", specialty_code)
                 .where("shift_window", "==", shift_window)
                 .where("availability_status", "==", "on_duty")
             )
+            if specialty_code is not None:
+                ref = ref.where("specialty_code", "==", specialty_code)
             return [d.to_dict() for d in ref.stream()]
 
         return await asyncio.to_thread(_query)
